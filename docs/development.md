@@ -76,6 +76,7 @@ Settings come from `RECTLENS_*` environment variables, or from a `.env` file in 
 | `RECTLENS_DATA_DIR` | unset (in memory) | Folder for the monitoring database; the scripts use `./data` |
 | `RECTLENS_MONITORING_ENABLED` | `true` | Record API calls, analyses, agent calls and logs, see [monitoring](monitoring.md) |
 | `RECTLENS_LLM_*` | unset | Optional server-side LLM for advanced mode, see [modes](modes.md) |
+| `RECTLENS_WEB_ANALYTICS_TOKEN` | unset | Cloudflare Web Analytics site token. When set, the UI page loads Cloudflare's beacon; see [deploy](deploy.md#usage-and-alerts) |
 
 ## Layout
 
