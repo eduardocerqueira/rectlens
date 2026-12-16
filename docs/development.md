@@ -33,6 +33,8 @@ Everything runs through [`scripts/`](../scripts). CI calls the same scripts, so 
 | `scripts/build.sh` | Builds the UI (`frontend/dist`) and the Python wheel (`dist/`) |
 | `scripts/run.sh` | Builds the UI if needed and serves UI + API at http://127.0.0.1:8000 |
 | `scripts/dev.sh` | Runs the API with reload (:8000) and Vite with HMR (:5173) |
+| `scripts/docker-build.sh` / `docker-run.sh` | Builds and runs the container image ([container.md](container.md)) |
+| `scripts/docker-smoke.sh` | Builds, runs and smoke-tests the image, as the CI `container` job does |
 | `scripts/gen-api.sh` | Regenerates `frontend/src/api/schema.d.ts` from the OpenAPI schema |
 | `scripts/ci.sh` | Runs setup, lint, test and build: what CI runs |
 
@@ -52,8 +54,9 @@ RECTLENS_LOG_LEVEL=INFO ./scripts/dev.sh
 |---|---|
 | `lint` | `scripts/setup.sh` then `scripts/lint.sh` |
 | `test` | `scripts/setup.sh` then `scripts/test.sh` (also uploads `coverage.xml`) |
+| `container` | `scripts/docker-smoke.sh` |
 
-A repository ruleset on `main` blocks direct pushes, force-pushes and deletion, and it only allows merges through a pull request whose `lint` and `test` checks are green.
+A repository ruleset on `main` blocks direct pushes, force-pushes and deletion, and it only allows merges through a pull request whose `lint`, `test` and `container` checks are green.
 
 ## Configuration
 

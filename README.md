@@ -16,6 +16,8 @@ nix develop            # reproducible toolchain (see docs/development.md)
 ./scripts/run.sh       # UI + API on http://127.0.0.1:8000, Swagger at /docs
 ```
 
+Or with a container: `./scripts/docker-build.sh && ./scripts/docker-run.sh` (see [docs/container.md](docs/container.md)).
+
 ```sh
 curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
   "a": {"x": 0,  "y": 0, "width": 14, "height": 10},
@@ -36,6 +38,7 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | [Web UI](docs/ui.md) | Canvas: draw, generate, auto-analyze every pair |
 | [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
 | [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
+| [Container](docs/container.md) | Docker image, build and run scripts |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
 

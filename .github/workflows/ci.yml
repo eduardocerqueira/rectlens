@@ -54,3 +54,17 @@ jobs:
           name: coverage
           path: backend/coverage.xml
           if-no-files-found: ignore
+
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # magic-nix-cache
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Build image and smoke-test it
+        run: nix develop --command ./scripts/docker-smoke.sh
