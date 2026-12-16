@@ -1,5 +1,6 @@
 """Pure, dependency-free rectangle geometry and relation algorithms."""
 
+from rectlens.core.generate import Scenario, generate
 from rectlens.core.geometry import EPS, Orientation, Point, Rectangle, Segment, Side
 from rectlens.core.relations import (
     AdjacencyKind,
@@ -31,6 +32,7 @@ __all__ = [
     "Rectangle",
     "RectangleSummary",
     "Relation",
+    "Scenario",
     "SceneAnalysis",
     "Segment",
     "SharedSide",
@@ -40,5 +42,6 @@ __all__ = [
     "analyze_scene",
     "boundary_points",
     "containment",
+    "generate",
     "intersection",
 ]

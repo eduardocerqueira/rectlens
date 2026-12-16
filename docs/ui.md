@@ -1,0 +1,49 @@
+# Web UI
+
+The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Icon, React Flow) in [`frontend/`](../frontend). It never computes geometry itself: every classification comes from the API.
+
+## Canvas
+
+![Canvas with a generated mixed scene](images/canvas.png)
+
+| Action | How |
+|---|---|
+| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag. Coordinates snap to a 10px grid |
+| Select, move or resize | <kbd>V</kbd>, then drag a shape, or drag its handles when selected |
+| Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed |
+| Analyze | **Auto-analyze** (debounced, on by default) re-classifies after every change; **Analyze** runs it on demand |
+| Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button |
+
+The **Analysis** panel lists every pair with one badge per relation (e.g. *Containment* + *Adjacency (sub-line)*). It also shows the totals, which double as filters, and has a **Rectangles** tab with each rectangle's summary.
+
+- Hover a pair to see only its intersection points (red dots) and shared segments (amber lines).
+- Select a rectangle, on the canvas or in the Rectangles tab, to colour its partners by relation and dim the unrelated ones.
+
+![R1 selected: partners coloured by relation](images/canvas-selected.png)
+
+## Advanced mode
+
+With **Settings → Mode → Advanced**, choose a vendor, a model and an API key. The panel then gets three tabs:
+
+- **Engine**: the analysis above.
+- **Vision**: sends a picture of the canvas to the LLM. The engine grades the answer pair by pair and shows an agreement score, mismatches first.
+- **Chat**: ask questions or give commands such as *"put a rectangle inside R1"*. The answer's actions update the canvas.
+
+The key stays in the browser and goes out in a header, one request at a time. See [modes](modes.md).
+
+## Monitoring
+
+The **Monitoring** page shows what the API served: KPI tiles, API calls over time per client, relations found and agent calls per protocol, then paged tables of API calls, analyses, agent calls and logs with filters and CSV export. A **Live** switch refreshes it every 5 seconds. See [monitoring](monitoring.md).
+
+## Header
+
+The header shows the version (from `/api/v1/info`) and links to **Canvas**, **Monitoring** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.
+
+## API types
+
+`frontend/src/api/schema.d.ts` is generated from the FastAPI OpenAPI schema by `scripts/gen-api.sh`, and `scripts/lint.sh` fails when it is stale. That keeps the UI and the API in sync at compile time.
+
+## Running
+
+- `./scripts/run.sh` builds the UI once and serves it from the API at http://127.0.0.1:8000.
+- `./scripts/dev.sh` runs the API with reload on :8000 and Vite with HMR on http://localhost:5173, which proxies `/api` and `/docs` to the API.

@@ -2,17 +2,23 @@
 
 **Spatial relationship analysis for axis-aligned rectangles: intersection, containment and adjacency.**
 
-`v0.10.0-alpha`
+[![CI](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml) `v0.10.0-alpha`
 
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
+
+You can use it from a **web canvas**, the **CLI**, the **REST API**, or by agents over **MCP** and **A2A**. All of them go through the same API. An optional **advanced mode** adds an LLM: Claude, OpenAI, Gemini or any OpenAI-compatible model, with your own key. It classifies a picture of the canvas, the engine grades it, and a chat edits the canvas.
+
+![rectlens canvas](docs/images/canvas.png)
 
 ## Quick start
 
 ```sh
 nix develop            # reproducible toolchain (see docs/development.md)
 ./scripts/setup.sh     # install dependencies
-./scripts/run.sh       # API on http://127.0.0.1:8000, Swagger at /docs
+./scripts/run.sh       # UI + API on http://127.0.0.1:8000, Swagger at /docs
 ```
+
+Or with a container: `./scripts/docker-build.sh && ./scripts/docker-run.sh` (see [docs/container.md](docs/container.md)).
 
 ```sh
 curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
@@ -22,14 +28,25 @@ curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
 # → relations: ["intersection"], points: (14,4), (14,6)
 ```
 
+```sh
+cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
+```
+
 ## Documentation
 
 | Topic | |
 |---|---|
 | [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [Modes](docs/modes.md) | Basic (engine) and advanced (LLM vision check and chat, bring your own key) |
+| [Web UI](docs/ui.md) | Canvas: draw, generate, auto-analyze every pair |
+| [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
+| [Agents](docs/agents.md) | MCP server, A2A agent, Claude skill |
+| [Monitoring](docs/monitoring.md) | API calls, analyses, MCP/A2A/LLM calls and logs, with charts and CSV export |
+| [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
+| [Container](docs/container.md) | Docker image, build and run scripts |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
 
 ## Repository
 
-`backend/` contains the Python package (core algorithms + FastAPI), `scripts/` holds every build, lint, test and run command, and `docs/` holds the documentation by subject.
+`backend/` contains the Python package (core algorithms + FastAPI + CLI), `frontend/` the web UI, `scripts/` holds every build, lint, test and run command, and `docs/` holds the documentation by subject.
