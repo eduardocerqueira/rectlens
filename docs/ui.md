@@ -42,6 +42,8 @@ The **Monitoring** page shows what the API served: KPI tiles, API calls over tim
 
 The header shows the version (from `/api/v1/info`) and links to **Canvas**, **Monitoring** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.
 
+**Help** has a tab for each way in: Canvas, API, CLI, MCP, A2A and Skills. Each command sits in its own block, with a line saying what it does and a button that copies it.
+
 ## API types
 
 `frontend/src/api/schema.d.ts` is generated from the FastAPI OpenAPI schema by `scripts/gen-api.sh`, and `scripts/lint.sh` fails when it is stale. That keeps the UI and the API in sync at compile time.

@@ -1,3 +1,12 @@
+import {
+  RiCodeSSlashLine,
+  RiPlugLine,
+  RiRobot2Line,
+  RiShapesLine,
+  RiSparklingLine,
+  RiTerminalBoxLine,
+} from "@remixicon/react"
+
 import { CodeBlock } from "@/components/code-block"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -22,49 +31,99 @@ const RELATION_HELP: Record<string, string> = {
   separate: "No relation; every pair gets at least one label.",
 }
 
-const API_EXAMPLE = `
-curl -s localhost:8000/api/v1/analyze/scene \\
+type Command = { label: string; code: string }
+
+const API_COMMANDS: Command[] = [
+  {
+    label: "Classify every pair in a scene",
+    code: `curl -s localhost:8000/api/v1/analyze/scene \\
   -H 'content-type: application/json' -d '{
   "rectangles": [
     {"id": "R1", "x": 0,  "y": 0, "width": 20, "height": 20},
     {"id": "R2", "x": 0,  "y": 5, "width": 5,  "height": 5},
     {"id": "R3", "x": 18, "y": 8, "width": 6,  "height": 4}
-  ]}'
-`
+  ]}'`,
+  },
+  {
+    label: "Classify one pair",
+    code: `curl -s localhost:8000/api/v1/analyze \\
+  -H 'content-type: application/json' -d '{
+  "a": {"id": "A", "x": 0,  "y": 0, "width": 14, "height": 10},
+  "b": {"id": "B", "x": 12, "y": 4, "width": 7,  "height": 2}}'`,
+  },
+  {
+    label: "Generate rectangles for a scenario",
+    code: `curl -s localhost:8000/api/v1/rectangles/generate \\
+  -H 'content-type: application/json' -d '{"count": 4, "scenario": "mixed"}'`,
+  },
+]
 
-const MCP_EXAMPLE = `
-# Claude Code (this repo ships .mcp.json; elsewhere add it explicitly)
-claude mcp add --transport http rectlens http://127.0.0.1:8000/mcp
+const CLI_COMMANDS: Command[] = [
+  {
+    label: "Two rectangles as x,y,width,height: intersect at (14,4) and (14,6)",
+    code: "rectlens analyze 0,0,14,10 12,4,7,2",
+  },
+  {
+    label: "Named rectangles, JSON output",
+    code: "rectlens --json analyze big=0,0,14,10 small=0,3,4,4",
+  },
+  {
+    label: "Generate a scene and classify it",
+    code: "rectlens generate -n 6 -s mixed | rectlens scene -",
+  },
+  {
+    label: "Change the API log level at runtime",
+    code: "rectlens log-level info",
+  },
+]
 
-# Tools: analyze_pair, analyze_scene, describe_scene, generate_rectangles
-# Resource: rectlens://definitions
-uv run --project backend python examples/mcp_client.py
-`
+const MCP_COMMANDS: Command[] = [
+  {
+    label:
+      "Add the server to Claude Code (inside this repo, .mcp.json already does)",
+    code: "claude mcp add --transport http rectlens http://127.0.0.1:8000/mcp",
+  },
+  {
+    label:
+      "Try the tools from Python, from the repo root: analyze_pair, analyze_scene, describe_scene, generate_rectangles and the rectlens://definitions resource",
+    code: "uv run --project backend python examples/mcp_client.py",
+  },
+]
 
-const A2A_EXAMPLE = `
-curl -s localhost:8000/.well-known/agent-card.json      # discover skills
-
-curl -s localhost:8000/a2a -H 'content-type: application/json' \\
+const A2A_COMMANDS: Command[] = [
+  {
+    label: "Discover the agent and its skills",
+    code: "curl -s localhost:8000/.well-known/agent-card.json",
+  },
+  {
+    label: "Send rectangles as text",
+    code: `curl -s localhost:8000/a2a -H 'content-type: application/json' \\
   -H 'A2A-Version: 1.0' -d '{
   "jsonrpc": "2.0", "id": "1", "method": "SendMessage",
   "params": {"message": {"messageId": "m1", "role": "ROLE_USER",
-    "parts": [{"text": "A=0,0,20,20 B=0,5,5,5 C=18,8,6,4"}]}}}'
-`
+    "parts": [{"text": "A=0,0,20,20 B=0,5,5,5 C=18,8,6,4"}]}}}'`,
+  },
+  {
+    label: "Run the sample client, from the repo root",
+    code: 'uv run --project backend python examples/a2a_client.py "A=0,0,20,20 B=0,5,5,5 C=18,8,6,4"',
+  },
+]
 
-const SKILL_EXAMPLE = `
-# Discovered automatically by Claude Code inside this repo:
-.claude/skills/rectlens/SKILL.md
+const SKILL_COMMANDS: Command[] = [
+  {
+    label:
+      "Claude Code finds the skill inside this repo at .claude/skills/rectlens/SKILL.md. To use it in every project, from the repo root:",
+    code: "mkdir -p ~/.claude/skills && cp -r .claude/skills/rectlens ~/.claude/skills/",
+  },
+]
 
-# Use it everywhere:
-mkdir -p ~/.claude/skills && cp -r .claude/skills/rectlens ~/.claude/skills/
-`
-
-const CLI_EXAMPLE = `
-rectlens analyze 0,0,14,10 12,4,7,2          # intersection at (14,4) (14,6)
-rectlens --json analyze big=0,0,14,10 small=0,3,4,4
-rectlens generate -n 6 -s mixed | rectlens scene -
-rectlens log-level info
-`
+function Commands({ commands }: { commands: Command[] }) {
+  return commands.map((c) => (
+    <CodeBlock key={c.code} label={c.label}>
+      {c.code}
+    </CodeBlock>
+  ))
+}
 
 function DocLink({ path }: { path: string }) {
   return (
@@ -115,12 +174,24 @@ export function HelpPage() {
       </p>
       <Tabs defaultValue="canvas">
         <TabsList>
-          <TabsTrigger value="canvas">Canvas</TabsTrigger>
-          <TabsTrigger value="api">API</TabsTrigger>
-          <TabsTrigger value="cli">CLI</TabsTrigger>
-          <TabsTrigger value="mcp">MCP</TabsTrigger>
-          <TabsTrigger value="a2a">A2A</TabsTrigger>
-          <TabsTrigger value="skills">Skills</TabsTrigger>
+          <TabsTrigger value="canvas">
+            <RiShapesLine /> Canvas
+          </TabsTrigger>
+          <TabsTrigger value="api">
+            <RiCodeSSlashLine /> API
+          </TabsTrigger>
+          <TabsTrigger value="cli">
+            <RiTerminalBoxLine /> CLI
+          </TabsTrigger>
+          <TabsTrigger value="mcp">
+            <RiPlugLine /> MCP
+          </TabsTrigger>
+          <TabsTrigger value="a2a">
+            <RiRobot2Line /> A2A
+          </TabsTrigger>
+          <TabsTrigger value="skills">
+            <RiSparklingLine /> Skills
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="canvas" className="flex flex-col gap-4">
           <Section title="Using the canvas">
@@ -183,7 +254,7 @@ export function HelpPage() {
               . Errors share one shape:{" "}
               <code>{"{code, message, details}"}</code>.
             </p>
-            <CodeBlock>{API_EXAMPLE}</CodeBlock>
+            <Commands commands={API_COMMANDS} />
           </Section>
         </TabsContent>
         <TabsContent value="cli">
@@ -191,7 +262,7 @@ export function HelpPage() {
             title="Command line"
             description="rectlens calls the API (RECTLENS_API_URL)."
           >
-            <CodeBlock>{CLI_EXAMPLE}</CodeBlock>
+            <Commands commands={CLI_COMMANDS} />
             <DocLink path="docs/cli.md" />
           </Section>
         </TabsContent>
@@ -200,7 +271,7 @@ export function HelpPage() {
             title="MCP server"
             description="Streamable HTTP at /mcp — tools for LLM agents such as Claude."
           >
-            <CodeBlock>{MCP_EXAMPLE}</CodeBlock>
+            <Commands commands={MCP_COMMANDS} />
             <DocLink path="docs/agents.md#mcp" />
           </Section>
         </TabsContent>
@@ -209,7 +280,7 @@ export function HelpPage() {
             title="A2A agent"
             description="Agent2Agent v1.0: send rectangles as data or text, get a summary plus the full analysis."
           >
-            <CodeBlock>{A2A_EXAMPLE}</CodeBlock>
+            <Commands commands={A2A_COMMANDS} />
             <DocLink path="docs/agents.md#a2a" />
           </Section>
         </TabsContent>
@@ -218,7 +289,7 @@ export function HelpPage() {
             title="Claude skill"
             description="Teaches Claude when to use rectlens and how to report multi-label results."
           >
-            <CodeBlock>{SKILL_EXAMPLE}</CodeBlock>
+            <Commands commands={SKILL_COMMANDS} />
             <DocLink path="docs/agents.md#claude-skill" />
           </Section>
         </TabsContent>
