@@ -89,7 +89,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: production
-      url: https://rectlens-834995535195.us-central1.run.app
+      url: https://rectlens.eduardocerqueira.com
     permissions:
       contents: read
       id-token: write # OIDC token for Google

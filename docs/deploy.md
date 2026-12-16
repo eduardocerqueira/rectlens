@@ -1,6 +1,6 @@
 # Deployment
 
-The public instance runs at **https://rectlens-834995535195.us-central1.run.app**. Swagger is at `/docs`, MCP at `/mcp`, and the A2A agent card at `/.well-known/agent-card.json`. It is a temporary deployment for review.
+The public instance runs at **https://rectlens.eduardocerqueira.com**. Swagger is at `/docs`, MCP at `/mcp`, and the A2A agent card at `/.well-known/agent-card.json`. It is a temporary deployment for review.
 
 ## Where it runs
 
@@ -8,7 +8,7 @@ The public instance runs at **https://rectlens-834995535195.us-central1.run.app*
 |---|---|
 | Runtime | Google Cloud Run, service `rectlens` in `us-central1`, project `rectlens-review` |
 | Image | The repo's `Dockerfile`, built for `linux/amd64` and stored in Artifact Registry: `us-central1-docker.pkg.dev/rectlens-review/rectlens/rectlens` |
-| Address | The service's own `run.app` URL, with Google's certificate. It stays the same for as long as the service exists |
+| Domain | Cloud Run domain mapping, with a Cloudflare DNS record `rectlens CNAME ghs.googlehosted.com` that is **DNS only** (not proxied), so Google can issue the certificate |
 | Cost | Inside the Cloud Run and Artifact Registry free tiers at review traffic. A budget alert fires at $0.50 and $1 |
 
 Cloud Run scales to zero. The first request after an idle period starts the container, which takes a few seconds.
@@ -19,7 +19,7 @@ Cloud Run scales to zero. The first request after an idle period starts the cont
 |---|---|---|
 | Server-side LLM key | not set | Visitors bring their own key for advanced mode, so nobody spends the owner's credits |
 | `RECTLENS_LLM_ALLOW_CUSTOM_BASE_URL` | `false` | Stops visitors from making the server call a URL of their choice, such as the cloud metadata server |
-| `RECTLENS_PUBLIC_URL` | `https://rectlens-834995535195.us-central1.run.app` | The A2A agent card advertises this address |
+| `RECTLENS_PUBLIC_URL` | `https://rectlens.eduardocerqueira.com` | The A2A agent card advertises this address |
 | `RECTLENS_WEB_ANALYTICS_TOKEN` | the Cloudflare site token | Page views by country, see below |
 | Max instances | 1 | Caps compute, and therefore cost |
 | Service account | `rectlens-run`, no roles | The container can reach no other Google Cloud resource |
@@ -77,15 +77,17 @@ gcloud run deploy rectlens --project $P --region $R --image "$IMG" \
   --port 8000 --allow-unauthenticated \
   --service-account rectlens-run@$P.iam.gserviceaccount.com \
   --min-instances 0 --max-instances 1 --cpu 1 --memory 512Mi \
-  --set-env-vars RECTLENS_LLM_ALLOW_CUSTOM_BASE_URL=false,RECTLENS_PUBLIC_URL=https://rectlens-834995535195.us-central1.run.app
+  --set-env-vars RECTLENS_LLM_ALLOW_CUSTOM_BASE_URL=false,RECTLENS_PUBLIC_URL=https://rectlens.eduardocerqueira.com
+gcloud beta run domain-mappings create --service rectlens \
+  --domain rectlens.eduardocerqueira.com --project $P --region $R
 ```
 
 ## Shut down
 
-Deleting the project removes the service, the image, the service accounts, the GitHub trust and the alerts, and stops all billing for it. Google keeps a deleted project for 30 days, during which it can be restored.
+Deleting the project removes the service, the image, the domain mapping and the service account, and stops all billing for it. Google keeps a deleted project for 30 days, during which it can be restored.
 
 ```sh
 gcloud projects delete rectlens-review
 ```
 
-Then delete the budget named "rectlens-review 1 USD" in the billing account, and remove the `deploy` job from `ci.yml` so merges stop trying to deploy.
+Then delete the `rectlens` CNAME record in Cloudflare, and the budget named "rectlens-review 1 USD" in the billing account.
