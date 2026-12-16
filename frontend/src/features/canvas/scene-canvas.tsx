@@ -47,6 +47,7 @@ import {
 import { AnalysisOverlay } from "./analysis-overlay"
 import { GenerateDialog } from "./generate-dialog"
 import { RectangleNode } from "./rectangle-node"
+import { StrokeWidthPicker } from "./stroke-width-picker"
 
 export type Tool = "select" | "rect"
 
@@ -244,6 +245,7 @@ export function SceneCanvas({
           </ToggleGroupItem>
         </ToggleGroup>
         <GenerateDialog onGenerated={addGenerated} />
+        <StrokeWidthPicker />
         <ToolButton
           label="Delete selected"
           shortcut="Del"

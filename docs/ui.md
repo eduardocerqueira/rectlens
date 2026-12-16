@@ -13,6 +13,7 @@ The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Ico
 | Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed. They are added to the right of the current rectangles |
 | Analyze | **Auto-analyze** (debounced, on by default) re-classifies after every change; **Analyze** runs it on demand |
 | Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button; **Clear** empties the canvas |
+| Line width | The pen button: 1 to 6 px, remembered in the browser. Lines, labels and markers keep their size on screen at any zoom |
 
 The canvas keeps its rectangles while you visit other pages. Only **Clear** or reloading the app empties it.
 
