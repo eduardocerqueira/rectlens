@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     port: int = 8000
     log_level: LogLevel = "ERROR"
     max_scene_rectangles: int = 500
+    public_url: str = "http://127.0.0.1:8000"
+    """Externally reachable base URL, advertised in the A2A agent card."""
     static_dir: Path | None = None
     """Built web UI to serve at ``/``; defaults to ``frontend/dist`` in a checkout."""
 

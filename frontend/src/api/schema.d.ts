@@ -91,7 +91,7 @@ export interface paths {
          * @description Return the multi-label analysis of all n·(n-1)/2 pairs, a per-rectangle
          *     summary and totals per relation. Rectangles without `id` become `R1`, `R2`…
          */
-        post: operations["analyze_scene_route_api_v1_analyze_scene_post"];
+        post: operations["analyze_scene_api_v1_analyze_scene_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -113,6 +113,61 @@ export interface paths {
          *     containment, intersection or adjacency, or a mix of all three.
          */
         post: operations["generate_rectangles_api_v1_rectangles_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/.well-known/agent-card.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agent Card
+         * @description Returns the public AgentCard describing this agent's capabilities, supported transports, and skills.
+         */
+        get: operations["_get_agent_card__well_known_agent_card_json_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/a2a": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A2A JSON-RPC endpoint
+         * @description A2A JSON-RPC 2.0 endpoint. The `method` field selects the operation;
+         *     `params` must match that method's schema (see the `oneOf` below).
+         *
+         *     **Supported methods:**
+         *
+         *     - `SendMessage` — Send a message to the agent (returns a Task or response Message).
+         *     - `SendStreamingMessage` — Send a message and receive a Server-Sent Events stream.
+         *     - `GetTask` — Fetch a task by ID.
+         *     - `ListTasks` — List tasks with pagination and filtering.
+         *     - `CancelTask` — Cancel an in-progress task.
+         *     - `CreateTaskPushNotificationConfig` — Register a push-notification config on a task.
+         *     - `GetTaskPushNotificationConfig` — Read a single push-notification config.
+         *     - `ListTaskPushNotificationConfigs` — List all push-notification configs for a task.
+         *     - `DeleteTaskPushNotificationConfig` — Delete a push-notification config.
+         *     - `SubscribeToTask` — Subscribe to task events via Server-Sent Events.
+         *     - `GetExtendedAgentCard` — Fetch the authenticated extended agent card.
+         */
+        post: operations["handle_requests_a2a_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -421,6 +476,185 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        SendMessageRequest: {
+            /** @example  */
+            tenant?: string;
+            message?: components["schemas"]["Message"];
+            /** @example null */
+            configuration?: components["schemas"]["SendMessageConfiguration"] | null;
+            metadata?: Record<string, never>;
+        };
+        Message: {
+            /** @example message_id */
+            message_id?: string;
+            /** @example  */
+            context_id?: string;
+            /** @example  */
+            task_id?: string;
+            /**
+             * @example ROLE_USER
+             * @enum {string}
+             */
+            role?: "ROLE_UNSPECIFIED" | "ROLE_USER" | "ROLE_AGENT";
+            /**
+             * @example [
+             *       {
+             *         "text": ""
+             *       }
+             *     ]
+             */
+            parts?: components["schemas"]["Part"][];
+            metadata?: Record<string, never>;
+            /**
+             * @example [
+             *       ""
+             *     ]
+             */
+            extensions?: string[];
+            /**
+             * @example [
+             *       ""
+             *     ]
+             */
+            reference_task_ids?: string[];
+        };
+        /**
+         * @example {
+         *       "text": ""
+         *     }
+         */
+        Part: {
+            metadata?: Record<string, never>;
+            /** @example  */
+            filename?: string;
+            /** @example  */
+            media_type?: string;
+        } & ({
+            /** @example  */
+            text: string;
+        } | {
+            /** Format: byte */
+            raw: string;
+        } | {
+            /** @example  */
+            url: string;
+        } | {
+            data: unknown;
+        });
+        SendMessageConfiguration: {
+            /**
+             * @example [
+             *       ""
+             *     ]
+             */
+            accepted_output_modes?: string[];
+            /** @example null */
+            task_push_notification_config?: components["schemas"]["TaskPushNotificationConfig"] | null;
+            /** Format: int32 */
+            history_length?: number;
+            /** @example false */
+            return_immediately?: boolean;
+        };
+        TaskPushNotificationConfig: {
+            /** @example  */
+            tenant?: string;
+            /** @example  */
+            id?: string;
+            /** @example  */
+            task_id?: string;
+            /** @example url */
+            url?: string;
+            /** @example  */
+            token?: string;
+            /** @example null */
+            authentication?: components["schemas"]["AuthenticationInfo"] | null;
+        };
+        AuthenticationInfo: {
+            /** @example scheme */
+            scheme?: string;
+            /** @example  */
+            credentials?: string;
+        };
+        GetTaskRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example id */
+            id?: string;
+            /** Format: int32 */
+            history_length?: number;
+        };
+        ListTasksRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example  */
+            context_id?: string;
+            /**
+             * @example TASK_STATE_SUBMITTED
+             * @enum {string}
+             */
+            status?: "TASK_STATE_UNSPECIFIED" | "TASK_STATE_SUBMITTED" | "TASK_STATE_WORKING" | "TASK_STATE_COMPLETED" | "TASK_STATE_FAILED" | "TASK_STATE_CANCELED" | "TASK_STATE_INPUT_REQUIRED" | "TASK_STATE_REJECTED" | "TASK_STATE_AUTH_REQUIRED";
+            /** Format: int32 */
+            page_size?: number;
+            /** @example  */
+            page_token?: string;
+            /** Format: int32 */
+            history_length?: number;
+            /** Format: date-time */
+            status_timestamp_after?: string;
+            /** @example false */
+            include_artifacts?: boolean;
+        };
+        CancelTaskRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example id */
+            id?: string;
+            metadata?: Record<string, never>;
+        };
+        GetTaskPushNotificationConfigRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example task_id */
+            task_id?: string;
+            /** @example id */
+            id?: string;
+        };
+        ListTaskPushNotificationConfigsRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example task_id */
+            task_id?: string;
+            /** Format: int32 */
+            page_size?: number;
+            /** @example  */
+            page_token?: string;
+        };
+        DeleteTaskPushNotificationConfigRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example task_id */
+            task_id?: string;
+            /** @example id */
+            id?: string;
+        };
+        SubscribeToTaskRequest: {
+            /** @example  */
+            tenant?: string;
+            /** @example id */
+            id?: string;
+        };
+        GetExtendedAgentCardRequest: {
+            /** @example  */
+            tenant?: string;
+        };
+        A2ARequest: {
+            /** @enum {string} */
+            jsonrpc: "2.0";
+            id?: string | number | null;
+            /** @enum {string} */
+            method: "SendMessage" | "SendStreamingMessage" | "GetTask" | "ListTasks" | "CancelTask" | "CreateTaskPushNotificationConfig" | "GetTaskPushNotificationConfig" | "ListTaskPushNotificationConfigs" | "DeleteTaskPushNotificationConfig" | "SubscribeToTask" | "GetExtendedAgentCard";
+            params?: components["schemas"]["SendMessageRequest"] | components["schemas"]["GetTaskRequest"] | components["schemas"]["ListTasksRequest"] | components["schemas"]["CancelTaskRequest"] | components["schemas"]["TaskPushNotificationConfig"] | components["schemas"]["GetTaskPushNotificationConfigRequest"] | components["schemas"]["ListTaskPushNotificationConfigsRequest"] | components["schemas"]["DeleteTaskPushNotificationConfigRequest"] | components["schemas"]["SubscribeToTaskRequest"] | components["schemas"]["GetExtendedAgentCardRequest"];
+        };
     };
     responses: never;
     parameters: never;
@@ -556,7 +790,7 @@ export interface operations {
             };
         };
     };
-    analyze_scene_route_api_v1_analyze_scene_post: {
+    analyze_scene_api_v1_analyze_scene_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -618,6 +852,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    _get_agent_card__well_known_agent_card_json_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    handle_requests_a2a_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @example 1.0 */
+                "A2A-Version": "1.0";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A2A JSON-RPC 2.0 request */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["A2ARequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

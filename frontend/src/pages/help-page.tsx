@@ -32,12 +32,56 @@ curl -s localhost:8000/api/v1/analyze/scene \\
   ]}'
 `
 
+const MCP_EXAMPLE = `
+# Claude Code (this repo ships .mcp.json; elsewhere add it explicitly)
+claude mcp add --transport http rectlens http://127.0.0.1:8000/mcp
+
+# Tools: analyze_pair, analyze_scene, describe_scene, generate_rectangles
+# Resource: rectlens://definitions
+uv run --project backend python examples/mcp_client.py
+`
+
+const A2A_EXAMPLE = `
+curl -s localhost:8000/.well-known/agent-card.json      # discover skills
+
+curl -s localhost:8000/a2a -H 'content-type: application/json' \\
+  -H 'A2A-Version: 1.0' -d '{
+  "jsonrpc": "2.0", "id": "1", "method": "SendMessage",
+  "params": {"message": {"messageId": "m1", "role": "ROLE_USER",
+    "parts": [{"text": "A=0,0,20,20 B=0,5,5,5 C=18,8,6,4"}]}}}'
+`
+
+const SKILL_EXAMPLE = `
+# Discovered automatically by Claude Code inside this repo:
+.claude/skills/rectlens/SKILL.md
+
+# Use it everywhere:
+mkdir -p ~/.claude/skills && cp -r .claude/skills/rectlens ~/.claude/skills/
+`
+
 const CLI_EXAMPLE = `
 rectlens analyze 0,0,14,10 12,4,7,2          # intersection at (14,4) (14,6)
 rectlens --json analyze big=0,0,14,10 small=0,3,4,4
 rectlens generate -n 6 -s mixed | rectlens scene -
 rectlens log-level info
 `
+
+function DocLink({ path }: { path: string }) {
+  return (
+    <p>
+      See{" "}
+      <a
+        className="underline"
+        href={`${REPO_URL}/blob/main/${path}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {path.split("#")[0]}
+      </a>
+      .
+    </p>
+  )
+}
 
 function Section({
   title,
@@ -74,6 +118,9 @@ export function HelpPage() {
           <TabsTrigger value="canvas">Canvas</TabsTrigger>
           <TabsTrigger value="api">API</TabsTrigger>
           <TabsTrigger value="cli">CLI</TabsTrigger>
+          <TabsTrigger value="mcp">MCP</TabsTrigger>
+          <TabsTrigger value="a2a">A2A</TabsTrigger>
+          <TabsTrigger value="skills">Skills</TabsTrigger>
         </TabsList>
         <TabsContent value="canvas" className="flex flex-col gap-4">
           <Section title="Using the canvas">
@@ -139,18 +186,34 @@ export function HelpPage() {
             description="rectlens calls the API (RECTLENS_API_URL)."
           >
             <CodeBlock>{CLI_EXAMPLE}</CodeBlock>
-            <p>
-              See{" "}
-              <a
-                className="underline"
-                href={`${REPO_URL}/blob/main/docs/cli.md`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                docs/cli.md
-              </a>
-              .
-            </p>
+            <DocLink path="docs/cli.md" />
+          </Section>
+        </TabsContent>
+        <TabsContent value="mcp">
+          <Section
+            title="MCP server"
+            description="Streamable HTTP at /mcp — tools for LLM agents such as Claude."
+          >
+            <CodeBlock>{MCP_EXAMPLE}</CodeBlock>
+            <DocLink path="docs/agents.md#mcp" />
+          </Section>
+        </TabsContent>
+        <TabsContent value="a2a">
+          <Section
+            title="A2A agent"
+            description="Agent2Agent v1.0: send rectangles as data or text, get a summary plus the full analysis."
+          >
+            <CodeBlock>{A2A_EXAMPLE}</CodeBlock>
+            <DocLink path="docs/agents.md#a2a" />
+          </Section>
+        </TabsContent>
+        <TabsContent value="skills">
+          <Section
+            title="Claude skill"
+            description="Teaches Claude when to use rectlens and how to report multi-label results."
+          >
+            <CodeBlock>{SKILL_EXAMPLE}</CodeBlock>
+            <DocLink path="docs/agents.md#claude-skill" />
           </Section>
         </TabsContent>
       </Tabs>

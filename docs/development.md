@@ -68,20 +68,26 @@ Settings come from `RECTLENS_*` environment variables, or from a `.env` file in 
 | `RECTLENS_PORT` | `8000` | Port |
 | `RECTLENS_LOG_LEVEL` | `ERROR` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` |
 | `RECTLENS_MAX_SCENE_RECTANGLES` | `500` | Upper bound for scene analysis |
+| `RECTLENS_PUBLIC_URL` | `http://127.0.0.1:8000` | URL advertised in the A2A agent card |
 | `RECTLENS_STATIC_DIR` | `frontend/dist` | Built UI served at `/` |
 
 ## Layout
 
 ```
-VERSION              single source of the app version
-flake.nix            dev shell (re-exports nix-devshells#app)
-backend/             Python package `rectlens`, managed by uv
-  src/rectlens/core  geometry + algorithms (dependency-free)
-  src/rectlens/api   FastAPI app (Swagger at /docs)
-  tests/             pytest suites
-frontend/            web UI (Vite + React + shadcn + React Flow), managed by pnpm
-scripts/             build / lint / test / run entry points
-docs/                documentation by subject
+VERSION                  single source of the app version
+flake.nix                dev shell (re-exports nix-devshells#app)
+backend/                 Python package `rectlens`, managed by uv
+  src/rectlens/core      geometry + algorithms (dependency-free)
+  src/rectlens/services  use cases shared by REST, MCP and A2A
+  src/rectlens/api       FastAPI app (Swagger at /docs)
+  src/rectlens/agents    MCP server and A2A agent
+  src/rectlens/cli       `rectlens` command line
+  tests/                 pytest suites
+frontend/                web UI (Vite + React + shadcn + React Flow), managed by pnpm
+examples/                MCP and A2A client examples
+.claude/skills/rectlens  Claude skill; .mcp.json registers the MCP server
+scripts/                 build / lint / test / run entry points
+docs/                    documentation by subject
 ```
 
 ## Versioning

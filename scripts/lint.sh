@@ -4,9 +4,9 @@ source "$(dirname "$0")/lib.sh"
 require uv pnpm
 
 step "backend: ruff format --check"
-uv_backend run --locked ruff format --check .
+uv_backend run --locked ruff format --check . ../examples
 step "backend: ruff check"
-uv_backend run --locked ruff check .
+uv_backend run --locked ruff check . ../examples
 step "backend: mypy (strict)"
 uv_backend run --locked mypy src tests
 

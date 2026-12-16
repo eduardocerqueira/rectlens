@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from rectlens.api.schemas import GenerateOut, GenerateRequest, RectangleOut
-from rectlens.core import generate
+from rectlens.api.schemas import GenerateOut, GenerateRequest
+from rectlens.services import analysis
 
 router = APIRouter(prefix="/rectangles", tags=["rectangles"])
 
@@ -10,12 +10,4 @@ router = APIRouter(prefix="/rectangles", tags=["rectangles"])
 def generate_rectangles(request: GenerateRequest) -> GenerateOut:
     """Generate `count` grid-aligned rectangles: random, or a chain showing
     containment, intersection or adjacency, or a mix of all three."""
-    rects = generate(
-        request.count,
-        request.scenario,
-        width=request.width,
-        height=request.height,
-        grid=request.grid,
-        seed=request.seed,
-    )
-    return GenerateOut(rectangles=[RectangleOut.model_validate(r) for r in rects])
+    return analysis.generate_rectangles(request)

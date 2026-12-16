@@ -5,8 +5,10 @@ description = "Spatial relationship analysis for axis-aligned rectangles: inters
 requires-python = ">=3.13"
 authors = [{ name = "Eduardo Cerqueira" }]
 dependencies = [
+    "a2a-sdk[http-server]>=1.4.1",
     "fastapi>=0.168.1",
     "httpx2>=2.18.1",
+    "mcp>=2.3.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "typer>=0.29.3",
@@ -46,6 +48,7 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF", "PL", "PT", "C4", "RET"]
 ignore = ["PLR2004"]
+allowed-confusables = ["–"]  # en dash is used deliberately in pair labels (A–B)
 
 [tool.ruff.lint.pylint]
 max-args = 7
@@ -62,6 +65,10 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+filterwarnings = [
+    # a2a-sdk warns at import about its legacy tracing; nothing to act on here.
+    "ignore:Legacy A2A tracing is deprecated:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["rectlens"]
