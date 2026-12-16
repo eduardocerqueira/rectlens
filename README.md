@@ -1,2 +1,35 @@
 # rectlens
-rectlens - spatial relationship analysis for axis-aligned rectangles: intersection, containment, adjacency
+
+**Spatial relationship analysis for axis-aligned rectangles: intersection, containment and adjacency.**
+
+`v0.10.0-alpha`
+
+rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
+
+## Quick start
+
+```sh
+nix develop            # reproducible toolchain (see docs/development.md)
+./scripts/setup.sh     # install dependencies
+./scripts/run.sh       # API on http://127.0.0.1:8000, Swagger at /docs
+```
+
+```sh
+curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
+  "a": {"x": 0,  "y": 0, "width": 14, "height": 10},
+  "b": {"x": 12, "y": 4, "width": 7,  "height": 2}
+}'
+# → relations: ["intersection"], points: (14,4), (14,6)
+```
+
+## Documentation
+
+| Topic | |
+|---|---|
+| [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [Development](docs/development.md) | Nix dev shell, scripts, configuration |
+| [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
+
+## Repository
+
+`backend/` contains the Python package (core algorithms + FastAPI), `scripts/` holds every build, lint, test and run command, and `docs/` holds the documentation by subject.
