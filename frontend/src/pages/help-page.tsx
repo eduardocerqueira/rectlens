@@ -60,20 +60,24 @@ const API_COMMANDS: Command[] = [
 
 const CLI_COMMANDS: Command[] = [
   {
+    label: "From the repo root, go to the backend folder first",
+    code: "cd backend",
+  },
+  {
     label: "Two rectangles as x,y,width,height: intersect at (14,4) and (14,6)",
-    code: "rectlens analyze 0,0,14,10 12,4,7,2",
+    code: "uv run rectlens analyze 0,0,14,10 12,4,7,2",
   },
   {
     label: "Named rectangles, JSON output",
-    code: "rectlens --json analyze big=0,0,14,10 small=0,3,4,4",
+    code: "uv run rectlens --json analyze big=0,0,14,10 small=0,3,4,4",
   },
   {
     label: "Generate a scene and classify it",
-    code: "rectlens generate -n 6 -s mixed | rectlens scene -",
+    code: "uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -",
   },
   {
     label: "Change the API log level at runtime",
-    code: "rectlens log-level info",
+    code: "uv run rectlens log-level info",
   },
 ]
 
@@ -260,7 +264,7 @@ export function HelpPage() {
         <TabsContent value="cli">
           <Section
             title="Command line"
-            description="rectlens calls the API (RECTLENS_API_URL)."
+            description="rectlens calls the API (RECTLENS_API_URL). With backend/.venv activated, you can drop the uv run."
           >
             <Commands commands={CLI_COMMANDS} />
             <DocLink path="docs/cli.md" />
