@@ -22,11 +22,16 @@ curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
 # → relations: ["intersection"], points: (14,4), (14,6)
 ```
 
+```sh
+cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
+```
+
 ## Documentation
 
 | Topic | |
 |---|---|
 | [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
 | [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |

@@ -1,0 +1,1 @@
+"""``rectlens`` command line."""

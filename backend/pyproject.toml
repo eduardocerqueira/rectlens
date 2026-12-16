@@ -6,12 +6,15 @@ requires-python = ">=3.13"
 authors = [{ name = "Eduardo Cerqueira" }]
 dependencies = [
     "fastapi>=0.168.1",
+    "httpx2>=2.18.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "typer>=0.29.3",
     "uvicorn[standard]>=0.58.0",
 ]
 
 [project.scripts]
+rectlens = "rectlens.cli.main:app"
 rectlens-api = "rectlens.api.app:main"
 
 [build-system]
@@ -30,7 +33,6 @@ packages = ["src/rectlens"]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
