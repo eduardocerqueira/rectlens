@@ -84,4 +84,32 @@ describe("ChatPanel", () => {
       await screen.findByText(/an API key for anthropic is needed/)
     ).toBeInTheDocument()
   })
+
+  it("starts a new chat and offers suggestions at any time", async () => {
+    vi.spyOn(api, "POST").mockResolvedValue({
+      data: result,
+      response: new Response(),
+    } as never)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ChatPanel nodes={nodes} onApply={vi.fn()} />
+      </QueryClientProvider>
+    )
+    await userEvent.click(screen.getByText(/Describe the whole scene/))
+    expect(await screen.findByText("Added R2 inside R1.")).toBeInTheDocument()
+
+    // A suggestion from the lightbulb goes into the box, to edit before sending.
+    await userEvent.click(screen.getByLabelText("Suggestions"))
+    await userEvent.click(
+      await screen.findByRole("button", { name: /3×3 grid of squares/ })
+    )
+    expect(screen.getByLabelText("Message")).toHaveValue(
+      "Draw a 3×3 grid of squares that touch their neighbours"
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: /New chat/ }))
+    expect(screen.queryByText("Added R2 inside R1.")).not.toBeInTheDocument()
+    expect(screen.getByLabelText("Message")).toHaveValue("")
+    expect(screen.getByText("Build")).toBeInTheDocument()
+  })
 })
