@@ -1,0 +1,62 @@
+{
+  "nodes": {
+    "nix-devshells": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-unstable": "nixpkgs-unstable"
+      },
+      "locked": {
+        "lastModified": 1793738101,
+        "narHash": "sha256-Ki/eaNWwobwTZoh3nYftNS5SxS+0nRQFO0SaeFVTKDw=",
+        "owner": "eduardocerqueira",
+        "repo": "nix-devshells",
+        "rev": "d75aac893bf9741b88a284e57879658027c14a3b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "eduardocerqueira",
+        "repo": "nix-devshells",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1789998861,
+        "narHash": "sha256-62XMQD4WLdMAfdT0/8gJmPH2dKeTw908ryNloAplTr8=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "1e8bc658fc985ef27ccd66d107d767b32bb7ef98",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 1790055231,
+        "narHash": "sha256-QpXotokGh5eeMG1Njiuh27oP0rK6t5+cMp7ymXSs7mc=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "b6c98e9e6633ee64753b594ff4a5febf0367fc00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nix-devshells": "nix-devshells"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
