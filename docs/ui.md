@@ -8,11 +8,13 @@ The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Ico
 
 | Action | How |
 |---|---|
-| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag. Coordinates snap to a 10px grid |
+| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag; you can draw inside another rectangle. Coordinates snap to a 10px grid, and the tool returns to select |
 | Select, move or resize | <kbd>V</kbd>, then drag a shape, or drag its handles when selected |
-| Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed |
+| Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed. They are added to the right of the current rectangles |
 | Analyze | **Auto-analyze** (debounced, on by default) re-classifies after every change; **Analyze** runs it on demand |
-| Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button |
+| Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button; **Clear** empties the canvas |
+
+The canvas keeps its rectangles while you visit other pages. Only **Clear** or reloading the app empties it.
 
 The **Analysis** panel lists every pair with one badge per relation (e.g. *Containment* + *Adjacency (sub-line)*). It also shows the totals, which double as filters, and has a **Rectangles** tab with each rectangle's summary.
 

@@ -88,6 +88,7 @@ async function expectPair(page: Page, expected: string[]) {
 }
 
 async function draw(page: Page, from: Point, to: Point) {
+  await page.keyboard.press("r")
   const layer = await page.getByTestId("draw-layer").boundingBox()
   if (!layer) throw new Error("draw layer missing")
   await drag(
@@ -118,9 +119,7 @@ const canvas: Demo = {
       3200
     )
     await caption(page, "Draw your own with the R tool", 400)
-    await page.keyboard.press("r")
     await draw(page, { x: 120, y: 470 }, { x: 330, y: 620 })
-    await page.keyboard.press("v")
     await caption(
       page,
       "The new rectangle is classified against all the others",
@@ -146,10 +145,8 @@ const moves: Demo = {
   name: "drag",
   async run(page) {
     await caption(page, "Draw A, then a smaller B", 400)
-    await page.keyboard.press("r")
     await draw(page, { x: 200, y: 150 }, { x: 500, y: 450 })
     await draw(page, { x: 650, y: 250 }, { x: 750, y: 350 })
-    await page.keyboard.press("v")
     await expectPair(page, ["separate"])
     await caption(page, "Apart: separate", 1600)
 

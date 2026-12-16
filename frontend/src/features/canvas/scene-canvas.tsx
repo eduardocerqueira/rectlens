@@ -40,7 +40,8 @@ import {
   makeNode,
   MIN_SIZE,
   nextLabel,
-  rectanglesToNodes,
+  nodesToRectangles,
+  placeBeside,
   type RectNode,
 } from "@/lib/scene"
 import { AnalysisOverlay } from "./analysis-overlay"
@@ -88,7 +89,9 @@ function DrawLayer({
     <>
       <div
         data-testid="draw-layer"
-        className="absolute inset-0 z-10 cursor-crosshair"
+        // z-4: above the rectangles (later in the DOM than React Flow's renderer, also
+        // z-4), so drawing inside one works, and below the toolbars (panels are z-5).
+        className="absolute inset-0 z-4 cursor-crosshair"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
           setStart(toFlow(e))
@@ -174,12 +177,12 @@ export function SceneCanvas({
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
-  const addGenerated = (rects: RectangleIn[], replace: boolean) => {
+  const addGenerated = (rects: RectangleIn[]) => {
     setNodes((current) => {
-      if (replace) return rectanglesToNodes(rects)
-      // Keep existing ones; relabel the new ones so labels stay unique.
+      // Keep the scene as it is: add beside it, relabelled so labels stay unique.
       const next = [...current]
-      for (const r of rects) next.push(makeNode(nextLabel(next), r))
+      for (const r of placeBeside(nodesToRectangles(current), rects))
+        next.push(makeNode(nextLabel(next), r))
       return next
     })
     setTimeout(() => fitView({ padding: 0.1, duration: 300 }), 50)
@@ -211,12 +214,14 @@ export function SceneCanvas({
       <AnalysisOverlay />
       {tool === "rect" && (
         <DrawLayer
-          onDraw={(box) =>
+          onDraw={(box) => {
             setNodes((current) => [
               ...current,
               makeNode(nextLabel(current), box),
             ])
-          }
+            // Back to select, so the new rectangle can be moved right away.
+            setTool("select")
+          }}
         />
       )}
 

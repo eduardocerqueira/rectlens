@@ -86,3 +86,33 @@ export function mergeRectangles(
       : makeNode(label, r)
   })
 }
+
+/**
+ * The canvas scene, kept for the life of the page: it survives switching to another
+ * page and back, and a reload starts empty.
+ */
+let savedScene: RectangleIn[] = []
+
+export function loadScene(): RectNode[] {
+  return rectanglesToNodes(savedScene)
+}
+
+export function saveScene(rects: RectangleIn[]): void {
+  savedScene = rects
+}
+
+/**
+ * Moves generated rectangles (keeping their layout) to the right of the existing ones,
+ * so adding them leaves the current scene as it is.
+ */
+export function placeBeside(
+  existing: RectangleIn[],
+  rects: RectangleIn[]
+): RectangleIn[] {
+  if (existing.length === 0 || rects.length === 0) return rects
+  const right = Math.max(...existing.map((r) => r.x + r.width))
+  const top = Math.min(...existing.map((r) => r.y))
+  const dx = snap(right + 4 * GRID) - Math.min(...rects.map((r) => r.x))
+  const dy = snap(top) - Math.min(...rects.map((r) => r.y))
+  return rects.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy }))
+}

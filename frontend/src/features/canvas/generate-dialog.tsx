@@ -22,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
 import { api, unwrap, type RectangleIn, type Scenario } from "@/lib/api"
 
 const SCENARIOS: { value: Scenario; label: string }[] = [
@@ -37,13 +36,12 @@ const SCENARIOS: { value: Scenario; label: string }[] = [
 export function GenerateDialog({
   onGenerated,
 }: {
-  onGenerated: (rects: RectangleIn[], replace: boolean) => void
+  onGenerated: (rects: RectangleIn[]) => void
 }) {
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState(6)
   const [scenario, setScenario] = useState<Scenario>("mixed")
   const [seed, setSeed] = useState("")
-  const [replace, setReplace] = useState(true)
 
   const generate = useMutation({
     mutationFn: async () =>
@@ -57,7 +55,7 @@ export function GenerateDialog({
         })
       ),
     onSuccess: (data) => {
-      onGenerated(data.rectangles, replace)
+      onGenerated(data.rectangles)
       setOpen(false)
     },
     onError: (e) => toast.error(`Generate failed: ${e.message}`),
@@ -74,8 +72,8 @@ export function GenerateDialog({
         <DialogHeader>
           <DialogTitle>Generate rectangles</DialogTitle>
           <DialogDescription>
-            Ask the API to create rectangles for a scenario; they are analysed
-            right away.
+            Ask the API to create rectangles for a scenario. They are added next
+            to the current ones and analysed right away.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -124,16 +122,6 @@ export function GenerateDialog({
                 value={seed}
                 onChange={(e) => setSeed(e.target.value)}
               />
-            </Field>
-            <Field orientation="horizontal">
-              <Switch
-                id="gen-replace"
-                checked={replace}
-                onCheckedChange={setReplace}
-              />
-              <FieldLabel htmlFor="gen-replace">
-                Replace current rectangles
-              </FieldLabel>
             </Field>
           </FieldGroup>
           <DialogFooter className="mt-6">
