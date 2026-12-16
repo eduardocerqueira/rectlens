@@ -46,6 +46,8 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | [Container](docs/container.md) | Docker image, build and run scripts |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
+| [Demos](docs/demos/README.md) | Recorded walkthroughs of the canvas and monitoring |
+| [Expansions](docs/expansions.md) | Everything built beyond the exercise, and why |
 
 ## Repository
 

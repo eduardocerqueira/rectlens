@@ -37,6 +37,7 @@ Everything runs through [`scripts/`](../scripts). CI calls the same scripts, so 
 | `scripts/docker-smoke.sh` | Builds, runs and smoke-tests the image, as the CI `container` job does |
 | `scripts/gen-api.sh` | Regenerates `frontend/src/api/schema.d.ts` from the OpenAPI schema |
 | `scripts/ci.sh` | Runs setup, lint, test and build: what CI runs |
+| `scripts/demo.sh` | Records the UI demos into `docs/demos/` (run in `nix develop .#demo`, which adds ffmpeg) |
 
 Examples:
 
