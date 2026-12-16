@@ -30,7 +30,7 @@ With **Settings → Mode → Advanced**, choose a vendor, a model and an API key
 
 - **Engine**: the analysis above.
 - **Vision**: sends a picture of the canvas to the LLM. The engine grades the answer pair by pair and shows an agreement score, mismatches first. The last result stays across tab and page switches, and during a new check, until **Clear** removes it. If the canvas has changed since the check, a note says so.
-- **Chat**: ask questions or give commands such as *"put a rectangle inside R1"*. The answer's actions update the canvas. With an empty chat, suggested prompts are listed by group (Build, Explain, Change); click one to send it. The lightbulb next to the input offers them at any time and puts the chosen one in the input. **New chat** clears the conversation.
+- **Chat**: ask questions or give commands such as *"put a rectangle inside R1"*. The answer's actions update the canvas. With an empty chat, suggested prompts are listed by group (Build, Explain, Change); click one to send it. The lightbulb next to the input offers them at any time and puts the chosen one in the input. **New chat** clears the conversation. The conversation and any unsent text stay across tab and page switches; a reply that arrives while another page is open is kept, and its changes reach the canvas. A reload starts a fresh chat.
 
 The key stays in the browser and goes out in a header, one request at a time. See [modes](modes.md).
 

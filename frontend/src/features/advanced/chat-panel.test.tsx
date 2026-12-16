@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { api } from "@/lib/api"
 import { rectanglesToNodes } from "@/lib/scene"
 import { ChatPanel } from "./chat-panel"
+import { resetChat } from "./chat-store"
 import { DEFAULT_LLM_SETTINGS, updateLLMSettings } from "./llm-settings"
 
 const nodes = rectanglesToNodes([
@@ -30,7 +31,10 @@ const result = {
 }
 
 describe("ChatPanel", () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetChat()
+  })
 
   it("sends the scene with the key header and applies the actions", async () => {
     updateLLMSettings({
@@ -83,6 +87,40 @@ describe("ChatPanel", () => {
     expect(
       await screen.findByText(/an API key for anthropic is needed/)
     ).toBeInTheDocument()
+  })
+
+  it("keeps the conversation and the draft across page switches", async () => {
+    const post = vi.spyOn(api, "POST").mockResolvedValue({
+      data: result,
+      response: new Response(),
+    } as never)
+    const panel = () => (
+      <QueryClientProvider client={new QueryClient()}>
+        <ChatPanel nodes={nodes} onApply={vi.fn()} />
+      </QueryClientProvider>
+    )
+    const first = render(panel())
+    await userEvent.type(screen.getByLabelText("Message"), "add one{Enter}")
+    expect(await screen.findByText("Added R2 inside R1.")).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText("Message"), "half typed")
+    first.unmount()
+
+    render(panel())
+    expect(screen.getByText("add one")).toBeInTheDocument()
+    expect(screen.getByText("Added R2 inside R1.")).toBeInTheDocument()
+    expect(screen.getByLabelText("Message")).toHaveValue("half typed")
+
+    // The next request carries the kept history.
+    await userEvent.type(screen.getByLabelText("Message"), "{Enter}")
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2))
+    const [, init] = post.mock.calls[1] as unknown as [
+      string,
+      { body: { history: unknown[] } },
+    ]
+    expect(init.body.history).toEqual([
+      { role: "user", content: "add one" },
+      { role: "assistant", content: "Added R2 inside R1." },
+    ])
   })
 
   it("starts a new chat and offers suggestions at any time", async () => {

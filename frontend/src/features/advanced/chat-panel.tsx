@@ -6,8 +6,6 @@ import {
   RiSendPlaneLine,
 } from "@remixicon/react"
 import { useMutation } from "@tanstack/react-query"
-import { useState } from "react"
-
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,17 +15,17 @@ import {
 } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Textarea } from "@/components/ui/textarea"
-import { api, unwrap, type RectangleIn, type Schemas } from "@/lib/api"
-import { nodesToRectangles, type RectNode } from "@/lib/scene"
+import { api, unwrap, type RectangleIn } from "@/lib/api"
+import { nodesToRectangles, saveScene, type RectNode } from "@/lib/scene"
 import { cn } from "@/lib/utils"
+import {
+  getChat,
+  resetChat,
+  updateChat,
+  useChat,
+  type Action,
+} from "./chat-store"
 import { llmRequest, useLLMSettings } from "./llm-settings"
-
-type Action = Schemas["ChatResult"]["actions"][number]
-type Message = {
-  role: "user" | "assistant"
-  content: string
-  actions?: Action[]
-}
 
 /** Prompt suggestions, grouped by what they ask the assistant to do. */
 export const SUGGESTIONS: { group: string; prompts: string[] }[] = [
@@ -74,11 +72,19 @@ export function ChatPanel({
   onApply: (rectangles: RectangleIn[]) => void
 }) {
   const settings = useLLMSettings()
-  const [messages, setMessages] = useState<Message[]>([])
-  const [draft, setDraft] = useState("")
+  // Messages and draft live outside the component, so they survive page
+  // switches; a reply that lands while another page is open is kept too.
+  const { messages, draft, pending } = useChat()
+  const setDraft = (text: string) => updateChat({ draft: text })
 
   const send = useMutation({
-    mutationFn: async (message: string) => {
+    mutationFn: async ({
+      message,
+      history,
+    }: {
+      message: string
+      history: { role: "user" | "assistant"; content: string }[]
+    }) => {
       const { llm, header } = llmRequest(settings)
       return unwrap(
         await api.POST("/api/v1/advanced/chat", {
@@ -87,31 +93,48 @@ export function ChatPanel({
             llm,
             message,
             rectangles: nodesToRectangles(nodes),
-            history: messages.map(({ role, content }) => ({ role, content })),
+            history,
           },
         })
       )
     },
-    onMutate: (message) => {
-      setMessages((m) => [...m, { role: "user", content: message }])
-      setDraft("")
-    },
+    onMutate: ({ message }) =>
+      updateChat((s) => ({
+        messages: [...s.messages, { role: "user", content: message }],
+        draft: "",
+        pending: true,
+      })),
     onSuccess: (result) => {
-      setMessages((m) => [
-        ...m,
-        { role: "assistant", content: result.message, actions: result.actions },
-      ])
-      if (result.actions.length) onApply(result.rectangles)
+      updateChat((s) => ({
+        messages: [
+          ...s.messages,
+          {
+            role: "assistant",
+            content: result.message,
+            actions: result.actions,
+          },
+        ],
+      }))
+      if (result.actions.length) {
+        // Also keep the scene in its store, in case the canvas page is not
+        // open when the reply arrives.
+        saveScene(result.rectangles)
+        onApply(result.rectangles)
+      }
     },
+    onSettled: () => updateChat({ pending: false }),
   })
 
   const submit = (text: string) => {
-    if (text.trim() && !send.isPending) send.mutate(text.trim())
+    if (!text.trim() || getChat().pending) return
+    send.mutate({
+      message: text.trim(),
+      history: messages.map(({ role, content }) => ({ role, content })),
+    })
   }
 
   const newChat = () => {
-    setMessages([])
-    setDraft("")
+    resetChat()
     send.reset()
   }
 
@@ -126,7 +149,7 @@ export function ChatPanel({
             size="sm"
             variant="ghost"
             onClick={newChat}
-            disabled={send.isPending}
+            disabled={pending}
           >
             <RiChatNewLine data-icon="inline-start" /> New chat
           </Button>
@@ -180,7 +203,7 @@ export function ChatPanel({
               )}
             </div>
           ))}
-          {send.isPending && (
+          {pending && (
             <RiLoader4Line className="size-4 animate-spin text-muted-foreground" />
           )}
           {send.error && (
@@ -248,7 +271,7 @@ export function ChatPanel({
           type="submit"
           size="icon"
           aria-label="Send"
-          disabled={!draft.trim() || send.isPending}
+          disabled={!draft.trim() || pending}
         >
           <RiSendPlaneLine />
         </Button>
