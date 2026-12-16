@@ -42,7 +42,24 @@ Monitoring data lives in the container's in-memory filesystem. It starts empty w
 
 The budget alert covers spending.
 
-## Redeploy
+## Continuous deployment
+
+Every merge to `main` deploys itself. The `deploy` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs after `lint`, `test` and `container` pass on `main`:
+
+1. It builds the image and tags it `<VERSION>-<short commit SHA>`.
+2. It pushes the image to Artifact Registry.
+3. It moves the Cloud Run service to the new image. Only the image changes: the scaling limits, environment variables and service account stay as they are.
+4. It fails unless the new revision answers `/api/v1/health`.
+
+GitHub Actions shows each run as a deployment to the `production` environment.
+
+| Piece | Setting |
+|---|---|
+| Credentials | No stored key. GitHub signs in to Google with its OIDC token through Workload Identity Federation (pool `github`, provider `rectlens-main`). The provider accepts only repository ID 1499459326, owner ID 5891263 and ref `refs/heads/main`, so a fork, a renamed repo or another branch cannot deploy |
+| Deployer | Service account `rectlens-deployer`. It can push to this image repository, deploy this one service and run it as `rectlens-run`, and nothing else |
+| Image retention | Artifact Registry keeps the 3 newest images and deletes older ones after a day, which stays inside the 0.5 GB free storage |
+
+## Redeploy by hand
 
 From the repo root, on `main`:
 
