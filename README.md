@@ -6,6 +6,8 @@
 
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
 
+![rectlens canvas](docs/images/canvas.png)
+
 ## Quick start
 
 ```sh

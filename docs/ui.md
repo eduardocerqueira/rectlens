@@ -4,6 +4,8 @@ The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Ico
 
 ## Canvas
 
+![Canvas with a generated mixed scene](images/canvas.png)
+
 | Action | How |
 |---|---|
 | Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag. Coordinates snap to a 10px grid |
@@ -16,6 +18,8 @@ The **Analysis** panel lists every pair with one badge per relation (e.g. *Conta
 
 - Hover a pair to see only its intersection points (red dots) and shared segments (amber lines).
 - Select a rectangle, on the canvas or in the Rectangles tab, to colour its partners by relation and dim the unrelated ones.
+
+![R1 selected: partners coloured by relation](images/canvas-selected.png)
 
 ## Header
 
