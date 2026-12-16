@@ -1,6 +1,6 @@
 # Deployment
 
-The public instance runs at **https://rectlens.eduardocerqueira.com**. Swagger is at `/docs`, MCP at `/mcp`, and the A2A agent card at `/.well-known/agent-card.json`. It is a temporary deployment for review.
+The public instance runs at **https://rectlens.eduardocerqueira.com**. Swagger is at `/docs`, MCP at `/mcp`, and the A2A agent card at `/.well-known/agent-card.json`. It is a temporary deployment for review. The service's own address, https://rectlens-834995535195.us-central1.run.app, serves the same app.
 
 ## Where it runs
 
@@ -81,6 +81,8 @@ gcloud run deploy rectlens --project $P --region $R --image "$IMG" \
 gcloud beta run domain-mappings create --service rectlens \
   --domain rectlens.eduardocerqueira.com --project $P --region $R
 ```
+
+Add the DNS record before creating the mapping. Google issues the certificate only after it sees the record, and it can take from a few minutes to about an hour; Google allows up to 24 hours. If the mapping is created first, Google backs off and retries less and less often.
 
 ## Shut down
 
