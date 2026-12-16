@@ -66,6 +66,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
       - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - name: Pull public images anonymously
+        # Public base images need no login. A stale Docker Hub login on the runner makes
+        # BuildKit fail with "401 incorrect username or password", so drop it (values not printed).
+        run: |
+          jq -c '{credsStore, credHelpers, auths: ((.auths // {}) | keys)}' ~/.docker/config.json 2>/dev/null || echo "no docker config"
+          docker logout >/dev/null 2>&1 || true
       - name: Build image and smoke-test it
         run: nix develop --command ./scripts/docker-smoke.sh
 
@@ -98,6 +104,12 @@ jobs:
           workload_identity_provider: projects/834995535195/locations/global/workloadIdentityPools/github/providers/rectlens-main
           service_account: rectlens-deployer@rectlens-review.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v3
+      - name: Pull public images anonymously
+        # Public base images need no login. A stale Docker Hub login on the runner makes
+        # BuildKit fail with "401 incorrect username or password", so drop it (values not printed).
+        run: |
+          jq -c '{credsStore, credHelpers, auths: ((.auths // {}) | keys)}' ~/.docker/config.json 2>/dev/null || echo "no docker config"
+          docker logout >/dev/null 2>&1 || true
       - name: Build and push the image
         run: |
           tag="$IMAGE:$(cat VERSION)-${GITHUB_SHA::7}"
