@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml) `v0.10.0-alpha`
 
-**Try it live:** https://rectlens.eduardocerqueira.com (Swagger at [/docs](https://rectlens.eduardocerqueira.com/docs)). It is a temporary deployment for review; see [docs/deploy.md](docs/deploy.md).
+**Try it live:** https://rectlens-834995535195.us-central1.run.app (Swagger at [/docs](https://rectlens-834995535195.us-central1.run.app/docs)). It is a temporary deployment for review; see [docs/deploy.md](docs/deploy.md).
 
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
 
