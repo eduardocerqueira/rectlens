@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND="$ROOT/backend"
-export ROOT BACKEND
+FRONTEND="$ROOT/frontend"
+export ROOT BACKEND FRONTEND
 
 # A virtualenv activated elsewhere would make uv ignore backend/.venv.
 unset VIRTUAL_ENV
@@ -21,3 +22,4 @@ require() {
 }
 
 uv_backend() { (cd "$BACKEND" && uv "$@"); }
+pnpm_frontend() { (cd "$FRONTEND" && pnpm "$@"); }

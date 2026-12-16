@@ -1,0 +1,31 @@
+# Web UI
+
+The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Icon, React Flow) in [`frontend/`](../frontend). It never computes geometry itself: every classification comes from the API.
+
+## Canvas
+
+| Action | How |
+|---|---|
+| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag. Coordinates snap to a 10px grid |
+| Select, move or resize | <kbd>V</kbd>, then drag a shape, or drag its handles when selected |
+| Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed |
+| Analyze | **Auto-analyze** (debounced, on by default) re-classifies after every change; **Analyze** runs it on demand |
+| Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button |
+
+The **Analysis** panel lists every pair with one badge per relation (e.g. *Containment* + *Adjacency (sub-line)*). It also shows the totals, which double as filters, and has a **Rectangles** tab with each rectangle's summary.
+
+- Hover a pair to see only its intersection points (red dots) and shared segments (amber lines).
+- Select a rectangle, on the canvas or in the Rectangles tab, to colour its partners by relation and dim the unrelated ones.
+
+## Header
+
+The header shows the version (from `/api/v1/info`) and links to **Canvas** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.
+
+## API types
+
+`frontend/src/api/schema.d.ts` is generated from the FastAPI OpenAPI schema by `scripts/gen-api.sh`, and `scripts/lint.sh` fails when it is stale. That keeps the UI and the API in sync at compile time.
+
+## Running
+
+- `./scripts/run.sh` builds the UI once and serves it from the API at http://127.0.0.1:8000.
+- `./scripts/dev.sh` runs the API with reload on :8000 and Vite with HMR on http://localhost:5173, which proxies `/api` and `/docs` to the API.

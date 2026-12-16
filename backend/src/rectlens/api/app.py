@@ -7,6 +7,7 @@ from rectlens import __version__
 from rectlens.api.errors import register_error_handlers
 from rectlens.api.middleware import register_middleware
 from rectlens.api.routes import analysis, rectangles, system
+from rectlens.api.spa import find_static_dir, mount_spa
 from rectlens.config import Settings, get_settings
 from rectlens.log import configure_logging
 
@@ -33,6 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_middleware(app)
     for module in (system, analysis, rectangles):
         app.include_router(module.router, prefix=API_PREFIX)
+    if static_dir := find_static_dir(settings.static_dir):
+        mount_spa(app, static_dir)
     return app
 
 

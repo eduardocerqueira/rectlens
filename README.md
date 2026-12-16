@@ -11,7 +11,7 @@ rectlens classifies how rectangles relate to each other. The labels are **inters
 ```sh
 nix develop            # reproducible toolchain (see docs/development.md)
 ./scripts/setup.sh     # install dependencies
-./scripts/run.sh       # API on http://127.0.0.1:8000, Swagger at /docs
+./scripts/run.sh       # UI + API on http://127.0.0.1:8000, Swagger at /docs
 ```
 
 ```sh
@@ -31,6 +31,7 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | Topic | |
 |---|---|
 | [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [Web UI](docs/ui.md) | Canvas: draw, generate, auto-analyze every pair |
 | [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
 | [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
@@ -38,4 +39,4 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 
 ## Repository
 
-`backend/` contains the Python package (core algorithms + FastAPI), `scripts/` holds every build, lint, test and run command, and `docs/` holds the documentation by subject.
+`backend/` contains the Python package (core algorithms + FastAPI + CLI), `frontend/` the web UI, `scripts/` holds every build, lint, test and run command, and `docs/` holds the documentation by subject.

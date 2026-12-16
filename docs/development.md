@@ -27,12 +27,14 @@ Everything runs through [`scripts/`](../scripts). CI calls the same scripts, so 
 
 | Script | What it does |
 |---|---|
-| `scripts/setup.sh` | Installs the locked dependencies (`uv sync --locked`) |
-| `scripts/lint.sh` | Runs `ruff format --check`, `ruff check` and `mypy --strict` |
-| `scripts/test.sh` | Runs pytest with coverage (gate: 90%); extra args go to pytest |
-| `scripts/run.sh` | Runs the API at http://127.0.0.1:8000 |
-| `scripts/dev.sh` | Runs the API with auto-reload |
-| `scripts/ci.sh` | Runs setup, then lint, then test: exactly what CI runs |
+| `scripts/setup.sh` | Installs the locked dependencies (`uv sync --locked`, `pnpm install --frozen-lockfile`) |
+| `scripts/lint.sh` | Backend: ruff format/check and `mypy --strict`. Frontend: checks the API types are current, then prettier, eslint and tsc |
+| `scripts/test.sh` | Runs pytest with coverage (gate: 90%) and vitest; extra args go to pytest |
+| `scripts/build.sh` | Builds the UI (`frontend/dist`) and the Python wheel (`dist/`) |
+| `scripts/run.sh` | Builds the UI if needed and serves UI + API at http://127.0.0.1:8000 |
+| `scripts/dev.sh` | Runs the API with reload (:8000) and Vite with HMR (:5173) |
+| `scripts/gen-api.sh` | Regenerates `frontend/src/api/schema.d.ts` from the OpenAPI schema |
+| `scripts/ci.sh` | Runs setup, lint, test and build: what CI runs |
 
 Examples:
 
@@ -63,6 +65,7 @@ Settings come from `RECTLENS_*` environment variables, or from a `.env` file in 
 | `RECTLENS_PORT` | `8000` | Port |
 | `RECTLENS_LOG_LEVEL` | `ERROR` | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` |
 | `RECTLENS_MAX_SCENE_RECTANGLES` | `500` | Upper bound for scene analysis |
+| `RECTLENS_STATIC_DIR` | `frontend/dist` | Built UI served at `/` |
 
 ## Layout
 
@@ -73,6 +76,7 @@ backend/             Python package `rectlens`, managed by uv
   src/rectlens/core  geometry + algorithms (dependency-free)
   src/rectlens/api   FastAPI app (Swagger at /docs)
   tests/             pytest suites
+frontend/            web UI (Vite + React + shadcn + React Flow), managed by pnpm
 scripts/             build / lint / test / run entry points
 docs/                documentation by subject
 ```
@@ -83,4 +87,9 @@ The version lives in [`VERSION`](../VERSION), currently `0.10.0-alpha`. The Pyth
 
 ## Dependencies
 
-All backend dependencies are declared in [`backend/pyproject.toml`](../backend/pyproject.toml) and locked in `backend/uv.lock`. To add one, run `uv add <pkg>` (or `uv add --dev <pkg>`) inside `backend/`.
+| Part | Declared in | Locked in | Add with |
+|---|---|---|---|
+| Backend (FastAPI, pydantic, uvicorn, Typer, httpx2, rich) | `backend/pyproject.toml` | `backend/uv.lock` | `uv add <pkg>` in `backend/` |
+| Frontend (React, React Flow, TanStack Query, shadcn/ui, Tailwind) | `frontend/package.json` | `frontend/pnpm-lock.yaml` | `pnpm add <pkg>` in `frontend/` |
+
+Change an API schema, and you need to run `./scripts/gen-api.sh` and commit the regenerated types.

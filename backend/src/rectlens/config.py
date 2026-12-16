@@ -1,6 +1,7 @@
 """Runtime settings, read from ``RECTLENS_*`` environment variables."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends
@@ -16,6 +17,8 @@ class Settings(BaseSettings):
     port: int = 8000
     log_level: LogLevel = "ERROR"
     max_scene_rectangles: int = 500
+    static_dir: Path | None = None
+    """Built web UI to serve at ``/``; defaults to ``frontend/dist`` in a checkout."""
 
 
 @lru_cache
