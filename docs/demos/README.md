@@ -31,7 +31,8 @@ The `demo` shell is the usual dev shell plus ffmpeg. The script builds the UI, s
 `DEMOS` records only some of them, e.g. `DEMOS=drag,monitoring`. The advanced demo (vision and chat) calls a real model, so it runs only with an Anthropic key in the environment. The script hands it to the demo API as its server-side key, so it is never typed in the browser and never shows in the video. Long waits for the model are cut from the GIF.
 
 ```sh
-read -rsp "Anthropic API key: " ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+printf 'Anthropic API key: '; read -rs ANTHROPIC_API_KEY; echo   # works in bash and zsh
+export ANTHROPIC_API_KEY
 DEMOS=advanced nix develop .#demo --command ./scripts/demo.sh
 ```
 
