@@ -25,6 +25,8 @@ Either one gives you Python 3.13, uv, Node 24, pnpm, Docker CLI, git and gh.
 
 Everything runs through [`scripts/`](../scripts). CI calls the same scripts, so a green `./scripts/ci.sh` locally means a green gate.
 
+Each script prints a banner and short `==>` steps, and ends with `✓ done`, `✗ failed` or `■ stopped`. The server scripts (`run.sh`, `dev.sh`, `docker-run.sh`) wait until the app answers, print its URLs, and stop everything on one Ctrl+C. Set `NO_COLOR=1` for plain output.
+
 | Script | What it does |
 |---|---|
 | `scripts/setup.sh` | Installs the locked dependencies (`uv sync --locked`, `pnpm install --frozen-lockfile`) |

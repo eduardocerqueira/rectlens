@@ -7,12 +7,7 @@ require uv pnpm curl ffmpeg
 PORT="${DEMO_PORT:-8790}"
 URL="http://127.0.0.1:$PORT"
 WORK="$(mktemp -d)"
-API_PID=""
-cleanup() {
-  [[ -n "$API_PID" ]] && kill "$API_PID" 2>/dev/null || true
-  rm -rf "$WORK"
-}
-trap cleanup EXIT
+on_exit 'rm -rf "$WORK"'
 
 step "build UI and API, install the Playwright browser"
 uv_backend sync --locked
@@ -20,11 +15,11 @@ pnpm_frontend run build
 pnpm_frontend exec playwright install chromium
 
 step "API on :$PORT with empty monitoring data"
-RECTLENS_PORT="$PORT" RECTLENS_DATA_DIR="$WORK/data" RECTLENS_LOG_LEVEL=INFO \
-  "$BACKEND/.venv/bin/rectlens-api" >"$WORK/api.log" 2>&1 &
-API_PID=$!
-for _ in $(seq 50); do curl -fs "$URL/api/v1/health" >/dev/null && break; sleep 0.2; done
-curl -fs "$URL/api/v1/health" >/dev/null || { cat "$WORK/api.log"; exit 1; }
+api() {
+  RECTLENS_PORT="$PORT" RECTLENS_DATA_DIR="$WORK/data" RECTLENS_LOG_LEVEL=INFO \
+    exec "$BACKEND/.venv/bin/rectlens-api" >"$WORK/api.log" 2>&1
+}
+start_server "$URL/api/v1/health" api
 
 step "traffic from the CLI, MCP and A2A, for the monitoring demo"
 export RECTLENS_API_URL="$URL"
