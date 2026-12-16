@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { renderHook } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   DEFAULT_LLM_SETTINGS,
@@ -56,5 +57,26 @@ describe("LLM settings", () => {
     expect(modelLabel(DEFAULT_LLM_SETTINGS, "claude-opus-5-5")).toBe(
       "anthropic · claude-opus-5-5"
     )
+  })
+
+  it("ignores saved preferences of the wrong type", async () => {
+    localStorage.setItem(
+      "rectlens.llm",
+      JSON.stringify({
+        mode: "advanced",
+        model: null,
+        baseUrl: 5,
+        remember: "yes",
+      })
+    )
+    vi.resetModules()
+    const fresh = await import("./llm-settings")
+    const { result } = renderHook(() => fresh.useLLMSettings())
+    expect(result.current).toMatchObject({
+      mode: "advanced",
+      model: "",
+      baseUrl: "",
+      remember: false,
+    })
   })
 })

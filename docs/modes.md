@@ -43,7 +43,7 @@ The panel lists mismatches first, with the model's verdict next to the engine's.
 
 It answers with a message and **canvas actions**: `add`, `update`, `delete` or `clear`. The server applies them and returns the resulting rectangles. The UI loads them onto the canvas, and auto-analyze re-classifies the scene.
 
-Examples: *"make 3 rectangles where R1 contains R2 and R3 sits on R1's right side"*, *"move R2 so it only touches R1 at a corner"*, *"explain how R1 and R2 relate"*.
+Examples: *"make 3 rectangles where R1 contains R2 and R3 sits on R1's right side"*, *"move R2 so it only touches R1 at a corner"*, *"explain how R1 and R2 relate"*. The Chat tab lists more of them, grouped as Build, Explain and Change. **New chat** clears the conversation: the history lives only in the browser tab, and the server keeps none.
 
 ## API keys
 

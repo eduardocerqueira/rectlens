@@ -7,7 +7,7 @@ require docker curl
 
 name="rectlens-smoke-$$"
 port="${SMOKE_PORT:-18000}"
-trap 'docker rm --force "$name" >/dev/null 2>&1 || true' EXIT
+on_exit 'docker rm --force "$name" >/dev/null 2>&1'
 docker run --detach --name "$name" --publish "$port:8000" "${RECTLENS_IMAGE:-rectlens}:latest" >/dev/null
 
 step "waiting for health"
@@ -28,4 +28,4 @@ step "web UI and Swagger"
 curl --fail --silent "$base/" | grep -q '<div id="root">'
 curl --fail --silent --output /dev/null "$base/docs"
 docker exec "$name" id -un | grep -qx rectlens
-echo "container smoke test passed"
+info "container smoke test passed"

@@ -1,10 +1,10 @@
 # CLI
 
-`rectlens` is a thin client of the API: every command except `serve` and `version` calls it. It is installed with the backend package. You can run it from `backend/` with `uv run rectlens …`, or straight after `uv sync`.
+`rectlens` is a thin client of the API: every command except `serve` and `version` calls it. It is installed with the backend package, in `backend/.venv`. Run it from `backend/` with `uv run rectlens …`, as in the examples below. With that virtualenv activated (`source backend/.venv/bin/activate`), plain `rectlens …` works too. In a pipe, each side needs its own `uv run`.
 
 ```sh
-rectlens serve &                       # start the API (or point --api-url at a running one)
-rectlens analyze 0,0,14,10 12,4,7,2    # → intersection, points (14, 4) (14, 6)
+uv run rectlens serve &                     # start the API (or point --api-url at a running one)
+uv run rectlens analyze 0,0,14,10 12,4,7,2  # → intersection, points (14, 4) (14, 6)
 ```
 
 ## Global options
@@ -30,13 +30,13 @@ rectlens analyze 0,0,14,10 12,4,7,2    # → intersection, points (14, 4) (14, 6
 
 ```sh
 # Named rectangles, JSON output
-rectlens --json analyze big=0,0,14,10 small=0,3,4,4
+uv run rectlens --json analyze big=0,0,14,10 small=0,3,4,4
 
 # Generate a mixed scene and classify every pair
-rectlens generate -n 6 -s mixed --seed 4 | rectlens scene -
+uv run rectlens generate -n 6 -s mixed --seed 4 | uv run rectlens scene -
 
 # Turn on request logging while debugging
-rectlens log-level info
+uv run rectlens log-level info
 ```
 
 ## Exit codes

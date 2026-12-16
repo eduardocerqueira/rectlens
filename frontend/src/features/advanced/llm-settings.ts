@@ -31,12 +31,19 @@ export const DEFAULT_LLM_SETTINGS: LLMSettings = {
 
 function load(): LLMSettings {
   try {
-    const prefs = JSON.parse(localStorage.getItem(PREFS) ?? "{}") as Partial<
-      Omit<LLMSettings, "apiKey">
-    >
-    const apiKey =
-      (prefs.remember ? localStorage : sessionStorage).getItem(KEY) ?? ""
-    return { ...DEFAULT_LLM_SETTINGS, ...prefs, apiKey }
+    const saved: unknown = JSON.parse(localStorage.getItem(PREFS) ?? "{}")
+    const prefs = typeof saved === "object" && saved !== null ? saved : {}
+    // Keep only saved values of the expected type; a bad one falls back to the default.
+    const settings = Object.fromEntries(
+      Object.entries(DEFAULT_LLM_SETTINGS).map(([k, fallback]) => {
+        const value = (prefs as Record<string, unknown>)[k]
+        return [k, typeof value === typeof fallback ? value : fallback]
+      })
+    ) as LLMSettings
+    if (settings.mode !== "advanced") settings.mode = "basic"
+    settings.apiKey =
+      (settings.remember ? localStorage : sessionStorage).getItem(KEY) ?? ""
+    return settings
   } catch {
     return DEFAULT_LLM_SETTINGS
   }

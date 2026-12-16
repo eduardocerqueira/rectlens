@@ -41,6 +41,27 @@ def test_summary(monitored: TestClient) -> None:
     assert sum(sum(b["by_client"].values()) for b in summary["timeline"]) == 3
 
 
+def test_logs_are_kept_at_info_while_the_console_stays_at_error() -> None:
+    client = TestClient(create_app(Settings(data_dir=None, llm_api_key=None)))
+    client.post("/api/v1/analyze", json=PAIR)
+    client.get("/api/v1/health")
+    assert client.get("/api/v1/settings/log-level").json()["level"] == "ERROR"
+    logs = client.get("/api/v1/monitoring/logs?level=INFO").json()
+    assert any("POST /api/v1/analyze -> 200" in r["message"] for r in logs["items"])
+    paths = [r["path"] for r in client.get("/api/v1/monitoring/requests").json()["items"]]
+    assert paths == ["/api/v1/settings/log-level", "/api/v1/analyze"]  # newest first
+
+
+@pytest.mark.parametrize(
+    ("window", "seconds"),
+    [("5m", 300), ("15m", 900), ("1h", 3600), ("24h", 86_400), ("7d", 604_800)],
+)
+def test_summary_windows(monitored: TestClient, window: str, seconds: int) -> None:
+    summary = monitored.get(f"/api/v1/monitoring/summary?window={window}").json()
+    assert summary["window_seconds"] == pytest.approx(seconds, abs=1)
+    assert summary["requests"]["total"] == 3
+
+
 def test_monitoring_calls_are_not_recorded(monitored: TestClient) -> None:
     monitored.get("/api/v1/monitoring/requests")
     page = monitored.get("/api/v1/monitoring/requests").json()

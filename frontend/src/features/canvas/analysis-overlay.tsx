@@ -2,14 +2,18 @@ import { ViewportPortal } from "@xyflow/react"
 
 import { RELATIONS } from "@/lib/relations"
 import { useSceneView, visiblePairs } from "@/features/analysis/scene-context"
-
-const POINT = 9
-const LINE = 4
+import { useScreenPx, useStrokeWidth } from "./canvas-prefs"
 
 /** Draws intersection points and shared (adjacent) segments in flow coordinates. */
 export function AnalysisOverlay() {
   const view = useSceneView()
   const pairs = visiblePairs(view)
+  // Markers keep their on-screen size at any zoom; a shared side is drawn wider
+  // than the rectangle line so it shows on top of it.
+  const px = useScreenPx()
+  const stroke = useStrokeWidth()
+  const LINE = px(stroke + 2)
+  const POINT = px(9 + stroke)
 
   return (
     <ViewportPortal>
@@ -39,8 +43,9 @@ export function AnalysisOverlay() {
             key={`${key}-p${i}`}
             data-testid="intersection-point"
             title={`(${p.x}, ${p.y})`}
-            className="rl-overlay pointer-events-none absolute rounded-full border-2 border-background"
+            className="rl-overlay pointer-events-none absolute rounded-full border-background"
             style={{
+              borderWidth: px(2),
               left: p.x - POINT / 2,
               top: p.y - POINT / 2,
               width: POINT,

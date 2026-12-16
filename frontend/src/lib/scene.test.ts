@@ -3,11 +3,14 @@ import { describe, expect, it } from "vitest"
 import {
   boxFromCorners,
   geometryKey,
+  loadScene,
   makeNode,
   mergeRectangles,
   nextLabel,
   nodesToRectangles,
+  placeBeside,
   rectanglesToNodes,
+  saveScene,
 } from "./scene"
 
 describe("scene helpers", () => {
@@ -54,5 +57,37 @@ describe("scene helpers", () => {
     expect(merged[0].id).toBe(a.id)
     expect(merged[0].position).toEqual({ x: 5, y: 5 })
     expect(merged[0].width).toBe(20)
+  })
+})
+
+describe("saved scene", () => {
+  it("keeps the rectangles for the life of the page", () => {
+    const rects = [
+      { id: "R1", x: 0, y: 0, width: 100, height: 80 },
+      { id: "R2", x: 10, y: 10, width: 20, height: 20 },
+    ]
+    saveScene(rects)
+    expect(nodesToRectangles(loadScene())).toEqual(rects)
+    saveScene([])
+    expect(loadScene()).toEqual([])
+  })
+})
+
+describe("placeBeside", () => {
+  const existing = [{ id: "R1", x: 0, y: 20, width: 100, height: 80 }]
+  const generated = [
+    { id: "R1", x: 0, y: 0, width: 50, height: 50 },
+    { id: "R2", x: 40, y: 10, width: 30, height: 30 },
+  ]
+
+  it("moves the batch to the right of the scene, keeping its layout", () => {
+    expect(placeBeside(existing, generated)).toEqual([
+      { id: "R1", x: 140, y: 20, width: 50, height: 50 },
+      { id: "R2", x: 180, y: 30, width: 30, height: 30 },
+    ])
+  })
+
+  it("leaves the batch alone on an empty canvas", () => {
+    expect(placeBeside([], generated)).toBe(generated)
   })
 })

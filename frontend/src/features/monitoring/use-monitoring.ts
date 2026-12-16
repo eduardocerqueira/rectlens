@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { api, unwrap, type Schemas } from "@/lib/api"
 
-export type Window = "15m" | "1h" | "24h" | "7d" | "all"
+export type Window = "5m" | "15m" | "1h" | "24h" | "7d" | "all"
 export type Summary = Schemas["Summary"]
 export type Table = "requests" | "analyses" | "agents" | "logs"
 

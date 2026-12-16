@@ -5,9 +5,9 @@
  * Every caption that states a relation is checked against the results panel first, so a
  * demo cannot show a claim the engine did not make.
  */
-import { mkdir, rename } from "node:fs/promises"
+import { mkdir, rename, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { chromium, type Browser, type Page } from "playwright"
+import { chromium, type Browser, type Locator, type Page } from "playwright"
 
 const BASE = process.env.DEMO_URL ?? "http://127.0.0.1:8790"
 const OUT = process.argv[2] ?? "demo-videos"
@@ -88,6 +88,7 @@ async function expectPair(page: Page, expected: string[]) {
 }
 
 async function draw(page: Page, from: Point, to: Point) {
+  await page.keyboard.press("r")
   const layer = await page.getByTestId("draw-layer").boundingBox()
   if (!layer) throw new Error("draw layer missing")
   await drag(
@@ -118,9 +119,7 @@ const canvas: Demo = {
       3200
     )
     await caption(page, "Draw your own with the R tool", 400)
-    await page.keyboard.press("r")
     await draw(page, { x: 120, y: 470 }, { x: 330, y: 620 })
-    await page.keyboard.press("v")
     await caption(
       page,
       "The new rectangle is classified against all the others",
@@ -146,10 +145,8 @@ const moves: Demo = {
   name: "drag",
   async run(page) {
     await caption(page, "Draw A, then a smaller B", 400)
-    await page.keyboard.press("r")
     await draw(page, { x: 200, y: 150 }, { x: 500, y: 450 })
     await draw(page, { x: 650, y: 250 }, { x: 750, y: 350 })
-    await page.keyboard.press("v")
     await expectPair(page, ["separate"])
     await caption(page, "Apart: separate", 1600)
 
@@ -236,6 +233,112 @@ const monitoring: Demo = {
   },
 }
 
+/** Waiting periods, in seconds from the start of the video, that the GIF leaves out. */
+const cuts: Record<string, [number, number][]> = {}
+let videoStart = 0
+let current = ""
+
+/**
+ * Waits for an LLM answer: until `done` appears in the panel, failing on an error
+ * message. The middle of the wait is cut from the GIF; a second at each end stays,
+ * so the spinner is still seen.
+ */
+async function waitForLLM(page: Page, panel: string, done: RegExp) {
+  const start = (Date.now() - videoStart) / 1000
+  const tab = page.getByRole("tabpanel", { name: panel })
+  for (let waited = 0; ; waited += 500) {
+    const text = await tab.innerText()
+    if (done.test(text)) break
+    if ((await tab.locator(".text-destructive").count()) > 0)
+      throw new Error(`${panel} failed:\n${text}`)
+    if (waited > 180_000) throw new Error(`${panel}: no answer in 3 minutes`)
+    await page.waitForTimeout(500)
+  }
+  const end = (Date.now() - videoStart) / 1000
+  if (end - start > 3) (cuts[current] ??= []).push([start + 1, end - 1])
+  await page.waitForTimeout(600)
+}
+
+async function click(page: Page, target: Locator) {
+  await glide(page, ...xy(center((await target.boundingBox())!)))
+  await target.click()
+}
+
+/**
+ * Vision and chat with a real model. It runs only when the API has a server-side
+ * key (scripts/demo.sh passes ANTHROPIC_API_KEY), so no key is typed on screen.
+ */
+const advanced: Demo = {
+  name: "advanced",
+  async run(page) {
+    await caption(page, "Advanced mode: an LLM, checked by the engine", 2400)
+
+    await caption(page, "Chat: ask for a scene in plain English", 400)
+    await click(page, page.getByRole("tab", { name: "Chat" }))
+    await page.waitForTimeout(600)
+    const prompt = page.getByRole("button", {
+      name: "Build a scene with containment, intersection and adjacency at once",
+    })
+    await click(page, prompt)
+    await caption(
+      page,
+      "The model plans the layout and checks it with the engine…",
+      0
+    )
+    await waitForLLM(page, "Chat", /2 messages/)
+    const drawn = await page.locator(".react-flow__node").count()
+    if (drawn < 2) throw new Error(`chat drew ${drawn} rectangles`)
+    // The model picks the coordinates: bring them all into view, once the
+    // canvas has measured the new rectangles.
+    await page.waitForTimeout(800)
+    await click(
+      page,
+      page.getByRole("button", { name: "Fit view", exact: true })
+    )
+    await caption(page, `…and its ${drawn} rectangles land on the canvas`, 3200)
+
+    await caption(page, "The engine classifies every pair, as always", 400)
+    await click(page, page.getByRole("tab", { name: "Engine" }))
+    await page.waitForTimeout(2600)
+
+    await caption(
+      page,
+      "Vision: the model sees only a picture of the canvas",
+      400
+    )
+    await click(page, page.getByRole("tab", { name: "Vision" }))
+    await page.waitForTimeout(500)
+    await click(page, page.getByRole("button", { name: /Vision check/ }))
+    await caption(page, "It classifies every pair from the image…", 0)
+    await waitForLLM(page, "Vision", /pairs agree/)
+    const vision = await page
+      .getByRole("tabpanel", { name: "Vision" })
+      .innerText()
+    const agree = vision.match(/(\d+)\/(\d+) pairs agree/)
+    if (!agree) throw new Error(`no agreement score:\n${vision}`)
+    await caption(
+      page,
+      `…and the engine grades it: ${agree[1]} of ${agree[2]} pairs agree`,
+      3600
+    )
+
+    await caption(page, "Ask the chat to explain a relation", 400)
+    await click(page, page.getByRole("tab", { name: "Chat" }))
+    const box = page.getByLabel("Message")
+    await click(page, box)
+    await box.pressSequentially("Explain how R1 and R2 relate", { delay: 45 })
+    await box.press("Enter")
+    await caption(page, "", 0)
+    await waitForLLM(page, "Chat", /4 messages/)
+    await caption(
+      page,
+      "Its tools give it the engine's classification of the scene",
+      4200
+    )
+    await caption(page, "")
+  },
+}
+
 async function record(browser: Browser, demo: Demo) {
   const dir = join(OUT, demo.name)
   const context = await browser.newContext({
@@ -244,7 +347,17 @@ async function record(browser: Browser, demo: Demo) {
     colorScheme: "light",
   })
   await context.addInitScript({ content: OVERLAY })
+  if (demo === advanced)
+    // Advanced mode with the server's key: nothing secret in the browser.
+    await context.addInitScript(() =>
+      localStorage.setItem(
+        "rectlens.llm",
+        JSON.stringify({ mode: "advanced", vendor: "anthropic" })
+      )
+    )
   const page = await context.newPage()
+  videoStart = Date.now()
+  current = demo.name
   const errors: string[] = []
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto(BASE)
@@ -254,13 +367,29 @@ async function record(browser: Browser, demo: Demo) {
   await context.close()
   if (errors.length) throw new Error(`${demo.name}: ${errors.join("; ")}`)
   await rename(await video!.path(), join(OUT, `${demo.name}.webm`))
+  if (cuts[demo.name])
+    await writeFile(
+      join(OUT, `${demo.name}.cuts.json`),
+      JSON.stringify(cuts[demo.name])
+    )
   console.log(`recorded ${demo.name}`)
 }
 
 await mkdir(OUT, { recursive: true })
 const browser = await chromium.launch()
 try {
-  for (const demo of [canvas, moves, monitoring]) await record(browser, demo)
+  // DEMOS=advanced,canvas records only those; the advanced one needs a key.
+  const wanted = process.env.DEMOS?.split(",").filter(Boolean)
+  const all = [canvas, moves, monitoring, advanced]
+  for (const demo of all) {
+    if (
+      wanted
+        ? !wanted.includes(demo.name)
+        : demo === advanced && !process.env.DEMO_ADVANCED
+    )
+      continue
+    await record(browser, demo)
+  }
 } finally {
   await browser.close()
 }

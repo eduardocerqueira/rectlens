@@ -84,7 +84,12 @@ function timeLabel(iso: string, window: Window) {
         day: "numeric",
         hour: "2-digit",
       })
-    : d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleTimeString(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        // 5 minutes in 24 bars: about 12 s apart, so minutes alone repeat.
+        ...(window === "5m" && { second: "2-digit" }),
+      })
 }
 
 function Timeline({ summary, window }: { summary: Summary; window: Window }) {

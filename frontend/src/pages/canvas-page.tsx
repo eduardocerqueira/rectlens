@@ -1,5 +1,6 @@
+import { RiChat3Line, RiCpuLine, RiEyeLine } from "@remixicon/react"
 import { ReactFlowProvider, useNodesState } from "@xyflow/react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import {
   SceneViewContext,
@@ -13,14 +14,28 @@ import { useSceneAnalysis } from "@/features/analysis/use-scene-analysis"
 import { SceneCanvas } from "@/features/canvas/scene-canvas"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { PairAnalysis, RectangleIn, Relation } from "@/lib/api"
-import { mergeRectangles, nodesToRectangles, type RectNode } from "@/lib/scene"
+import {
+  loadScene,
+  mergeRectangles,
+  nodesToRectangles,
+  saveScene,
+  type RectNode,
+} from "@/lib/scene"
 
 /** Inactive advanced tabs stay mounted so the chat and the last check survive tab switches. */
 const KEEP = "flex min-h-0 flex-col data-[state=inactive]:hidden"
 
+/** Larger mode tabs; the active one is filled with the primary colour. */
+const MODE_TAB = [
+  "h-full gap-1.5 text-sm hover:bg-muted [&_svg:not([class*='size-'])]:size-4",
+  "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=active]:hover:bg-primary data-[state=active]:hover:text-primary-foreground",
+  "dark:data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground dark:data-[state=active]:hover:text-primary-foreground",
+].join(" ")
+
 /** Draw/generate rectangles; every pair is classified by the API. */
 export function CanvasPage() {
-  const [nodes, setNodes, onNodesChange] = useNodesState<RectNode>([])
+  const [saved] = useState(loadScene)
+  const [nodes, setNodes, onNodesChange] = useNodesState<RectNode>(saved)
   const [auto, setAuto] = useState(true)
   const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<PairAnalysis | null>(null)
@@ -28,6 +43,7 @@ export function CanvasPage() {
   const { mode } = useLLMSettings()
 
   const rects = useMemo(() => nodesToRectangles(nodes), [nodes])
+  useEffect(() => saveScene(rects), [rects])
   const scene = useSceneAnalysis(rects, auto)
 
   const view: SceneView = {
@@ -87,11 +103,19 @@ export function CanvasPage() {
             analysisContent
           ) : (
             <Tabs defaultValue="engine" className="min-h-0 flex-1 gap-0">
-              <TabsList className="mx-3 mt-2">
-                <TabsTrigger value="engine">Engine</TabsTrigger>
-                <TabsTrigger value="vision">Vision</TabsTrigger>
-                <TabsTrigger value="chat">Chat</TabsTrigger>
-              </TabsList>
+              <div className="border-b p-3">
+                <TabsList className="w-full group-data-horizontal/tabs:h-10">
+                  <TabsTrigger value="engine" className={MODE_TAB}>
+                    <RiCpuLine /> Engine
+                  </TabsTrigger>
+                  <TabsTrigger value="vision" className={MODE_TAB}>
+                    <RiEyeLine /> Vision
+                  </TabsTrigger>
+                  <TabsTrigger value="chat" className={MODE_TAB}>
+                    <RiChat3Line /> Chat
+                  </TabsTrigger>
+                </TabsList>
+              </div>
               <TabsContent value="engine" className="flex min-h-0 flex-col">
                 {analysisContent}
               </TabsContent>

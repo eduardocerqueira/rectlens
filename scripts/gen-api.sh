@@ -7,7 +7,7 @@ require uv pnpm
 
 out="$ROOT/frontend/src/api/schema.d.ts"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+on_exit 'rm -rf "$tmp"'
 
 uv_backend run --locked python -c \
   "import json; from rectlens.api.app import create_app; print(json.dumps(create_app().openapi()))" \
@@ -15,12 +15,10 @@ uv_backend run --locked python -c \
 (cd "$ROOT/frontend" && pnpm exec openapi-typescript "$tmp/openapi.json" --default-non-nullable false -o "$tmp/schema.d.ts" >/dev/null)
 
 if [[ "${1:-}" == "--check" ]]; then
-  diff -q "$tmp/schema.d.ts" "$out" >/dev/null || {
-    echo "frontend/src/api/schema.d.ts is stale: run scripts/gen-api.sh" >&2
-    exit 1
-  }
+  diff -q "$tmp/schema.d.ts" "$out" >/dev/null || fail "frontend/src/api/schema.d.ts is stale: run scripts/gen-api.sh"
+  info "frontend/src/api/schema.d.ts matches the API"
 else
   mkdir -p "$(dirname "$out")"
   cp "$tmp/schema.d.ts" "$out"
-  echo "wrote $out"
+  info "wrote ${out#"$ROOT"/}"
 fi

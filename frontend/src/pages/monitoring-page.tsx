@@ -19,6 +19,7 @@ import {
 } from "@/features/monitoring/use-monitoring"
 
 const WINDOWS: [Window, string][] = [
+  ["5m", "Last 5 minutes"],
   ["15m", "Last 15 minutes"],
   ["1h", "Last hour"],
   ["24h", "Last 24 hours"],
@@ -35,7 +36,7 @@ const TABLES: [Table, string][] = [
 
 /** API calls, analyses, MCP/A2A/LLM calls and logs recorded by the server. */
 export function MonitoringPage() {
-  const [window, setWindow] = useState<Window>("1h")
+  const [window, setWindow] = useState<Window>("5m")
   const [live, setLive] = useState(true)
   const summary = useSummary(window, live)
 
