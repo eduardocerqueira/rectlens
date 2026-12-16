@@ -8,6 +8,7 @@ from starlette.exceptions import HTTPException
 
 from rectlens.api.schemas import ErrorOut
 from rectlens.log import get_logger
+from rectlens.services.llm import LLMError
 
 log = get_logger("api.errors")
 
@@ -21,6 +22,10 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         return _error(422, "validation_error", "request validation failed", exc.errors())
+
+    @app.exception_handler(LLMError)
+    async def llm_error(_: Request, exc: LLMError) -> JSONResponse:
+        return _error(exc.status, exc.code, str(exc))
 
     @app.exception_handler(ValueError)
     async def value_error(_: Request, exc: ValueError) -> JSONResponse:

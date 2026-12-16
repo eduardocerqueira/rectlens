@@ -47,7 +47,9 @@ The agent card advertises two skills: **Analyze rectangles** and **Generate and 
 - **text** with rectangles written as `x,y,width,height`, e.g. `A=0,0,14,10 B=12,4,7,2`;
 - **text** such as `generate 6 mixed`.
 
-The reply is a message with a **text part** (the summary) and a **data part** (the full analysis JSON). In basic mode the agent is deterministic: no LLM is involved.
+The reply is a message with a **text part** (the summary) and a **data part** (the full analysis JSON). These skills are deterministic: no LLM is involved.
+
+Any other text goes to the advanced-mode assistant when the server has its own LLM configured (`RECTLENS_LLM_*`, see [modes](modes.md)). The reply then carries the assistant's answer, plus a data part with the canvas actions and resulting rectangles. Without a server LLM, the agent replies with its help text.
 
 ```sh
 curl -s localhost:8000/a2a -H 'content-type: application/json' -H 'A2A-Version: 1.0' -d '{

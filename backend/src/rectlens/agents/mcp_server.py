@@ -18,6 +18,7 @@ from rectlens.api.schemas import (
 )
 from rectlens.config import Settings
 from rectlens.core import Scenario
+from rectlens.core.definitions import DEFINITIONS
 from rectlens.services import analysis
 
 INSTRUCTIONS = """\
@@ -28,22 +29,6 @@ containment (one wholly inside the other, touching allowed), adjacency (a shared
 segment: proper, sub-line or partial), identical, or separate.
 Use analyze_scene for several rectangles (it classifies every pair) and describe_scene
 when you need a short plain-English summary to show a user."""
-
-DEFINITIONS = """\
-# rectlens relation definitions
-
-- intersection: the interiors overlap and neither rectangle contains the other.
-  `points` lists every point where perpendicular sides meet.
-- containment: B lies wholly inside A, boundary included, and B != A.
-- adjacency: a side of A and a side of B are collinear and share a segment of positive
-  length. proper = equal sides; sub-line = one side lies wholly on the other; partial =
-  the sides only overlap in part.
-- identical: same geometry (also proper adjacency on all four sides).
-- separate: none of the above. Corner-only touching is separate.
-
-Relations combine, e.g. containment + adjacency (sub-line) for an inner rectangle that
-touches its container's side.
-"""
 
 _READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 

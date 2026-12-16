@@ -5,11 +5,18 @@ import {
   SceneViewContext,
   type SceneView,
 } from "@/features/analysis/scene-context"
-import { ResultsPanel } from "@/features/analysis/results-panel"
+import { ChatPanel } from "@/features/advanced/chat-panel"
+import { useLLMSettings } from "@/features/advanced/llm-settings"
+import { VisionPanel } from "@/features/advanced/vision-panel"
+import { AnalysisContent, SidePanel } from "@/features/analysis/results-panel"
 import { useSceneAnalysis } from "@/features/analysis/use-scene-analysis"
 import { SceneCanvas } from "@/features/canvas/scene-canvas"
-import type { PairAnalysis, Relation } from "@/lib/api"
-import { nodesToRectangles, type RectNode } from "@/lib/scene"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import type { PairAnalysis, RectangleIn, Relation } from "@/lib/api"
+import { mergeRectangles, nodesToRectangles, type RectNode } from "@/lib/scene"
+
+/** Inactive advanced tabs stay mounted so the chat and the last check survive tab switches. */
+const KEEP = "flex min-h-0 flex-col data-[state=inactive]:hidden"
 
 /** Draw/generate rectangles; every pair is classified by the API. */
 export function CanvasPage() {
@@ -18,6 +25,7 @@ export function CanvasPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<PairAnalysis | null>(null)
   const [filter, setFilter] = useState<Relation | null>(null)
+  const { mode } = useLLMSettings()
 
   const rects = useMemo(() => nodesToRectangles(nodes), [nodes])
   const scene = useSceneAnalysis(rects, auto)
@@ -35,6 +43,26 @@ export function CanvasPage() {
       current.map((n) => ({ ...n, selected: n.data.label === label }))
     )
   }
+
+  const clearHighlights = () => {
+    selectByLabel(null)
+    setHovered(null)
+    setFilter(null)
+  }
+
+  const applyRectangles = (rectangles: RectangleIn[]) => {
+    setSelected(null)
+    setNodes((current) => mergeRectangles(current, rectangles))
+  }
+
+  const analysisContent = (
+    <AnalysisContent
+      error={scene.error}
+      onFilter={setFilter}
+      onHover={setHovered}
+      onSelect={selectByLabel}
+    />
+  )
 
   return (
     <SceneViewContext.Provider value={view}>
@@ -54,12 +82,28 @@ export function CanvasPage() {
             />
           </ReactFlowProvider>
         </div>
-        <ResultsPanel
-          error={scene.error}
-          onFilter={setFilter}
-          onHover={setHovered}
-          onSelect={selectByLabel}
-        />
+        <SidePanel>
+          {mode === "basic" ? (
+            analysisContent
+          ) : (
+            <Tabs defaultValue="engine" className="min-h-0 flex-1 gap-0">
+              <TabsList className="mx-3 mt-2">
+                <TabsTrigger value="engine">Engine</TabsTrigger>
+                <TabsTrigger value="vision">Vision</TabsTrigger>
+                <TabsTrigger value="chat">Chat</TabsTrigger>
+              </TabsList>
+              <TabsContent value="engine" className="flex min-h-0 flex-col">
+                {analysisContent}
+              </TabsContent>
+              <TabsContent value="vision" forceMount className={KEEP}>
+                <VisionPanel nodes={nodes} onBeforeCapture={clearHighlights} />
+              </TabsContent>
+              <TabsContent value="chat" forceMount className={KEEP}>
+                <ChatPanel nodes={nodes} onApply={applyRectangles} />
+              </TabsContent>
+            </Tabs>
+          )}
+        </SidePanel>
       </div>
     </SceneViewContext.Provider>
   )

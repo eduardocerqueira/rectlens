@@ -9,6 +9,9 @@ Base path: `/api/v1`
 | `POST` | `/analyze` | Classify one pair `{a, b}` |
 | `POST` | `/analyze/scene` | Classify every pair among `{rectangles: [...]}` |
 | `POST` | `/rectangles/generate` | Generate `count` rectangles for a scenario |
+| `GET` | `/advanced/vendors` | LLM vendors, default models, suggestions |
+| `POST` | `/advanced/vision` | LLM classifies a canvas image; the engine grades it ([modes](modes.md)) |
+| `POST` | `/advanced/chat` | Natural-language request → answer + canvas actions ([modes](modes.md)) |
 | `GET` | `/health` | Liveness and version |
 | `GET` | `/info` | Version, modes, limits, links |
 | `GET` `PUT` | `/settings/log-level` | Read or change the log level at runtime |

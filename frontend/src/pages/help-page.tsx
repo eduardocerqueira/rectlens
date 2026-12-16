@@ -144,6 +144,12 @@ export function HelpPage() {
               <li>
                 <kbd>Del</kbd>/<kbd>Backspace</kbd> deletes the selection.
               </li>
+              <li>
+                <b>Advanced mode</b> (Settings): pick a vendor, model and key
+                for a <b>Vision</b> check graded by the engine, and a{" "}
+                <b>Chat</b> that edits the canvas. The key stays in your
+                browser. <DocLink path="docs/modes.md" />
+              </li>
             </ul>
           </Section>
           <Section title="Relations">

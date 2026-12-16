@@ -30,7 +30,7 @@ from rectlens.api.schemas import GenerateRequest, RectangleIn
 from rectlens.config import Settings
 from rectlens.core import Scenario
 from rectlens.log import get_logger
-from rectlens.services import analysis
+from rectlens.services import analysis, llm
 
 A2A_PATH = "/a2a"
 log = get_logger("agents.a2a")
@@ -41,7 +41,8 @@ Send either:
 - a data part {"rectangles": [{"id": "A", "x": 0, "y": 0, "width": 10, "height": 10}, ...]}
   or {"a": {...}, "b": {...}};
 - text with rectangles as x,y,width,height, e.g. "A=0,0,14,10 B=12,4,7,2";
-- text like "generate 6 mixed" (random, containment, intersection, adjacency, mixed)."""
+- text like "generate 6 mixed" (random, containment, intersection, adjacency, mixed).
+Other text goes to the LLM assistant when the server has one configured."""
 
 _NUM = r"-?\d+(?:\.\d+)?"
 _RECT = re.compile(
@@ -68,10 +69,12 @@ def _int_floats(value: Any) -> Any:
     return value
 
 
-def respond(
-    data_parts: list[Any], text: str, settings: Settings
-) -> tuple[str, dict[str, Any] | None]:
-    """Deterministic (basic-mode) skill dispatch: returns (summary text, analysis data)."""
+Reply = tuple[str, dict[str, Any] | None]
+"""Summary text and, when there is one, the structured result."""
+
+
+def respond(data_parts: list[Any], text: str, settings: Settings) -> Reply | None:
+    """Deterministic (basic-mode) skill dispatch; ``None`` when the request is free text."""
     for raw in data_parts:
         data = _int_floats(raw)
         if isinstance(data, dict) and "rectangles" in data:
@@ -92,10 +95,29 @@ def respond(
         else:
             rects = _rects_from_text(text)
         if len(rects) < 2:
-            return HELP, None
+            return None
 
     scene = analysis.analyze_rectangles(rects, settings.max_scene_rectangles)
     return analysis.describe_scene(scene), scene.model_dump(mode="json")
+
+
+async def ask_llm(text: str, settings: Settings) -> Reply:
+    """Free text: the server-side LLM answers (advanced mode), else the help text."""
+    if not text.strip() or not llm.server_llm_available(settings):
+        return HELP, None
+    try:
+        result = await llm.chat(
+            text,
+            [],
+            [],
+            config=llm.LLMConfig.resolve(settings),
+            settings=settings,
+            factory=llm.build_model,  # looked up per call so tests can swap it
+        )
+    except llm.LLMError as exc:
+        log.error("a2a llm request failed: %s", exc.code)
+        return f"The assistant is unavailable ({exc.code}).\n\n{HELP}", None
+    return result.message, result.model_dump(mode="json", include={"actions", "rectangles"})
 
 
 class RectLensExecutor(AgentExecutor):
@@ -107,9 +129,10 @@ class RectLensExecutor(AgentExecutor):
         data_parts = get_data_parts(message.parts) if message else []
         text = get_message_text(message) if message else ""
         try:
-            summary, data = respond(data_parts, text, self.settings)
+            reply = respond(data_parts, text, self.settings)
         except (ValueError, ValidationError) as exc:
-            summary, data = f"Invalid request: {exc}\n\n{HELP}", None
+            reply = f"Invalid request: {exc}\n\n{HELP}", None
+        summary, data = reply or await ask_llm(text, self.settings)
         log.info("a2a request handled: %s", summary.splitlines()[0])
         parts = [new_text_part(summary)]
         if data is not None:

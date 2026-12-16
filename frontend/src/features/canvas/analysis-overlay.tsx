@@ -22,7 +22,7 @@ export function AnalysisOverlay() {
             <div
               key={`${key}-s${i}`}
               data-testid="shared-segment"
-              className="pointer-events-none absolute"
+              className="rl-overlay pointer-events-none absolute"
               style={{
                 left: vertical ? start.x - LINE / 2 : start.x,
                 top: vertical ? start.y : start.y - LINE / 2,
@@ -39,7 +39,7 @@ export function AnalysisOverlay() {
             key={`${key}-p${i}`}
             data-testid="intersection-point"
             title={`(${p.x}, ${p.y})`}
-            className="pointer-events-none absolute rounded-full border-2 border-background"
+            className="rl-overlay pointer-events-none absolute rounded-full border-2 border-background"
             style={{
               left: p.x - POINT / 2,
               top: p.y - POINT / 2,

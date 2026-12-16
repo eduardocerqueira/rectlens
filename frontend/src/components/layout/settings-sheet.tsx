@@ -3,6 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { useTheme } from "@/components/theme-provider"
+import { AdvancedSettings } from "@/features/advanced/advanced-settings"
+import {
+  updateLLMSettings,
+  useLLMSettings,
+  type Mode,
+} from "@/features/advanced/llm-settings"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -31,6 +37,7 @@ const LEVELS: LogLevel[] = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
 export function SettingsSheet() {
   const { theme, setTheme } = useTheme()
+  const { mode } = useLLMSettings()
   const queryClient = useQueryClient()
   const logLevel = useQuery({
     queryKey: ["log-level"],
@@ -53,7 +60,7 @@ export function SettingsSheet() {
           <RiSettings3Line />
         </Button>
       </SheetTrigger>
-      <SheetContent>
+      <SheetContent className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
           <SheetDescription>Mode, logging and appearance.</SheetDescription>
@@ -61,18 +68,27 @@ export function SettingsSheet() {
         <FieldGroup className="px-4">
           <Field>
             <FieldLabel htmlFor="mode">Mode</FieldLabel>
-            <Select value="basic">
+            <Select
+              value={mode}
+              onValueChange={(v) => updateLLMSettings({ mode: v as Mode })}
+            >
               <SelectTrigger id="mode" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="basic">Basic — local algorithms</SelectItem>
+                <SelectItem value="advanced">
+                  Advanced — LLM + vision
+                </SelectItem>
               </SelectContent>
             </Select>
             <FieldDescription>
-              Basic mode runs the deterministic geometry engine on the API.
+              {mode === "basic"
+                ? "The deterministic geometry engine on the API classifies every pair."
+                : "Adds a vision check (an LLM reads the canvas, the engine verifies it) and a chat that edits the canvas."}
             </FieldDescription>
           </Field>
+          {mode === "advanced" && <AdvancedSettings />}
           <Field>
             <FieldLabel htmlFor="log-level">API log level</FieldLabel>
             <Select

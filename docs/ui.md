@@ -21,6 +21,16 @@ The **Analysis** panel lists every pair with one badge per relation (e.g. *Conta
 
 ![R1 selected: partners coloured by relation](images/canvas-selected.png)
 
+## Advanced mode
+
+With **Settings → Mode → Advanced**, choose a vendor, a model and an API key. The panel then gets three tabs:
+
+- **Engine**: the analysis above.
+- **Vision**: sends a picture of the canvas to the LLM. The engine grades the answer pair by pair and shows an agreement score, mismatches first.
+- **Chat**: ask questions or give commands such as *"put a rectangle inside R1"*. The answer's actions update the canvas.
+
+The key stays in the browser and goes out in a header, one request at a time. See [modes](modes.md).
+
 ## Header
 
 The header shows the version (from `/api/v1/info`) and links to **Canvas** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.

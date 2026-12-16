@@ -11,7 +11,7 @@ from rectlens.agents.a2a_server import mount_a2a
 from rectlens.agents.mcp_server import build_mcp_server
 from rectlens.api.errors import register_error_handlers
 from rectlens.api.middleware import register_middleware
-from rectlens.api.routes import analysis, rectangles, system
+from rectlens.api.routes import advanced, analysis, rectangles, system
 from rectlens.api.spa import find_static_dir, mount_spa
 from rectlens.config import Settings, get_settings
 from rectlens.log import configure_logging
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_tags=[
             {"name": "analysis", "description": "Intersection, containment and adjacency."},
             {"name": "rectangles", "description": "Rectangle generators."},
+            {"name": "advanced", "description": "LLM mode: vision check and chat."},
             {"name": "system", "description": "Health, metadata and runtime settings."},
             {"name": "A2A: Agent Card", "description": "Agent-to-agent discovery."},
             {"name": "A2A: JSON-RPC", "description": "Agent-to-agent messages."},
@@ -50,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.dependency_overrides[get_settings] = lambda: settings
     register_error_handlers(app)
     register_middleware(app)
-    for module in (system, analysis, rectangles):
+    for module in (system, analysis, rectangles, advanced):
         app.include_router(module.router, prefix=API_PREFIX)
     # Agent interfaces: same service layer as REST. MCP routes go in before the SPA fallback.
     app.router.routes.extend(mcp_app.routes)

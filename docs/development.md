@@ -70,6 +70,7 @@ Settings come from `RECTLENS_*` environment variables, or from a `.env` file in 
 | `RECTLENS_MAX_SCENE_RECTANGLES` | `500` | Upper bound for scene analysis |
 | `RECTLENS_PUBLIC_URL` | `http://127.0.0.1:8000` | URL advertised in the A2A agent card |
 | `RECTLENS_STATIC_DIR` | `frontend/dist` | Built UI served at `/` |
+| `RECTLENS_LLM_*` | unset | Optional server-side LLM for advanced mode, see [modes](modes.md) |
 
 ## Layout
 
@@ -98,7 +99,7 @@ The version lives in [`VERSION`](../VERSION), currently `0.10.0-alpha`. The Pyth
 
 | Part | Declared in | Locked in | Add with |
 |---|---|---|---|
-| Backend (FastAPI, pydantic, uvicorn, Typer, httpx2, rich) | `backend/pyproject.toml` | `backend/uv.lock` | `uv add <pkg>` in `backend/` |
+| Backend (FastAPI, pydantic, uvicorn, Typer, httpx2, rich, mcp, a2a-sdk, pydantic-ai) | `backend/pyproject.toml` | `backend/uv.lock` | `uv add <pkg>` in `backend/` |
 | Frontend (React, React Flow, TanStack Query, shadcn/ui, Tailwind) | `frontend/package.json` | `frontend/pnpm-lock.yaml` | `pnpm add <pkg>` in `frontend/` |
 
 Change an API schema, and you need to run `./scripts/gen-api.sh` and commit the regenerated types.

@@ -66,3 +66,23 @@ export function geometryKey(rects: RectangleIn[]): string {
     .map((r) => `${r.id}:${r.x},${r.y},${r.width},${r.height}`)
     .join("|")
 }
+
+/** Replace the scene with `rects`, keeping the nodes (ids, selection) of labels that remain. */
+export function mergeRectangles(
+  nodes: RectNode[],
+  rects: RectangleIn[]
+): RectNode[] {
+  const byLabel = new Map(nodes.map((n) => [n.data.label, n]))
+  return rects.map((r, i) => {
+    const label = r.id ?? `R${i + 1}`
+    const node = byLabel.get(label)
+    return node
+      ? {
+          ...node,
+          position: { x: r.x, y: r.y },
+          width: r.width,
+          height: r.height,
+        }
+      : makeNode(label, r)
+  })
+}

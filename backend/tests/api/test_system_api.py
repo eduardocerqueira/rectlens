@@ -10,7 +10,7 @@ from rectlens.api.middleware import CLIENT_HEADER, REQUEST_ID_HEADER
 def test_info(client: TestClient) -> None:
     data = client.get("/api/v1/info").json()
     assert data["version"] == __version__
-    assert data["modes"] == ["basic"]
+    assert data["modes"] == ["basic", "advanced"]
     assert data["max_scene_rectangles"] == 10
     assert data["links"]["swagger"] == "/docs"
 

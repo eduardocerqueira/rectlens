@@ -6,7 +6,7 @@
 
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
 
-You can use it from a **web canvas**, the **CLI**, the **REST API**, or by agents over **MCP** and **A2A**. All of them go through the same API.
+You can use it from a **web canvas**, the **CLI**, the **REST API**, or by agents over **MCP** and **A2A**. All of them go through the same API. An optional **advanced mode** adds an LLM: Claude, OpenAI, Gemini or any OpenAI-compatible model, with your own key. It classifies a picture of the canvas, the engine grades it, and a chat edits the canvas.
 
 ![rectlens canvas](docs/images/canvas.png)
 
@@ -37,6 +37,7 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | Topic | |
 |---|---|
 | [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [Modes](docs/modes.md) | Basic (engine) and advanced (LLM vision check and chat, bring your own key) |
 | [Web UI](docs/ui.md) | Canvas: draw, generate, auto-analyze every pair |
 | [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
 | [Agents](docs/agents.md) | MCP server, A2A agent, Claude skill |

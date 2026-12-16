@@ -119,6 +119,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advanced/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supported LLM vendors and model suggestions */
+        get: operations["vendors_api_v1_advanced_vendors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advanced/vision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** LLM classifies the canvas image; the engine verifies it */
+        post: operations["vision_api_v1_advanced_vision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advanced/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Natural-language request: answer plus canvas actions */
+        post: operations["chat_api_v1_advanced_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/.well-known/agent-card.json": {
         parameters: {
             query?: never;
@@ -178,6 +229,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddAction */
+        AddAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add";
+            /** Id */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
         /**
          * AdjacencyKind
          * @description Adjacency flavours, declared strongest first.
@@ -192,6 +261,62 @@ export interface components {
             /** Shared */
             shared: components["schemas"]["SharedSideOut"][];
         };
+        /** Agreement */
+        Agreement: {
+            /**
+             * Score
+             * @description Share of pairs where the model matches the engine, 0..1
+             */
+            score: number;
+            /** Matched */
+            matched: number;
+            /** Total */
+            total: number;
+            /** Pairs */
+            pairs: components["schemas"]["PairComparison"][];
+        };
+        /** ChatRequest */
+        ChatRequest: {
+            /** @default {} */
+            llm?: components["schemas"]["LLMChoice"];
+            /** Message */
+            message: string;
+            /** Rectangles */
+            rectangles?: components["schemas"]["RectangleIn"][];
+            /** History */
+            history?: components["schemas"]["ChatTurn"][];
+        };
+        /** ChatResult */
+        ChatResult: {
+            /** Message */
+            message: string;
+            /** Actions */
+            actions: (components["schemas"]["AddAction"] | components["schemas"]["UpdateAction"] | components["schemas"]["DeleteAction"] | components["schemas"]["ClearAction"])[];
+            /**
+             * Rectangles
+             * @description The canvas after applying the actions
+             */
+            rectangles: components["schemas"]["RectangleIn"][];
+            usage: components["schemas"]["UsageOut"];
+        };
+        /** ChatTurn */
+        ChatTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Content */
+            content: string;
+        };
+        /** ClearAction */
+        ClearAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "clear";
+        };
         /** ContainmentOut */
         ContainmentOut: {
             /** Contains */
@@ -201,6 +326,16 @@ export interface components {
              * @description "a" or "b": which rectangle contains the other
              */
             container: string | null;
+        };
+        /** DeleteAction */
+        DeleteAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "delete";
+            /** Id */
+            id: string;
         };
         /** GenerateOut */
         GenerateOut: {
@@ -260,6 +395,11 @@ export interface components {
             version: string;
             /** Modes */
             modes: string[];
+            /**
+             * Server Llm
+             * @description Advanced mode works without a browser-supplied key
+             */
+            server_llm: boolean;
             /** Log Level */
             log_level: string;
             /** Max Scene Rectangles */
@@ -275,6 +415,36 @@ export interface components {
             intersects: boolean;
             /** Points */
             points: components["schemas"]["PointOut"][];
+        };
+        /** LLMChoice */
+        LLMChoice: {
+            /** @description Defaults to the server's vendor */
+            vendor?: components["schemas"]["Vendor"] | null;
+            /** Model */
+            model?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+        };
+        /** LLMPair */
+        LLMPair: {
+            /**
+             * A
+             * @description Label of the first rectangle
+             */
+            a: string;
+            /**
+             * B
+             * @description Label of the second rectangle
+             */
+            b: string;
+            /** Relations */
+            relations: components["schemas"]["Relation"][];
+            adjacency_kind?: components["schemas"]["AdjacencyKind"] | null;
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
         };
         /** LogLevelBody */
         LogLevelBody: {
@@ -295,6 +465,23 @@ export interface components {
             adjacency: components["schemas"]["AdjacencyOut"];
             /** Boundary Points */
             boundary_points: components["schemas"]["PointOut"][];
+        };
+        /** PairComparison */
+        PairComparison: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Engine Relations */
+            engine_relations: components["schemas"]["Relation"][];
+            engine_adjacency_kind: components["schemas"]["AdjacencyKind"] | null;
+            /** Llm Relations */
+            llm_relations: components["schemas"]["Relation"][] | null;
+            llm_adjacency_kind: components["schemas"]["AdjacencyKind"] | null;
+            /** Llm Reason */
+            llm_reason: string | null;
+            /** Match */
+            match: boolean;
         };
         /**
          * PairRequest
@@ -463,6 +650,36 @@ export interface components {
          * @enum {string}
          */
         Side: "left" | "right" | "top" | "bottom";
+        /** UpdateAction */
+        UpdateAction: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "update";
+            /** Id */
+            id: string;
+            /** X */
+            x?: number | null;
+            /** Y */
+            y?: number | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+        };
+        /** UsageOut */
+        UsageOut: {
+            vendor: components["schemas"]["Vendor"];
+            /** Model */
+            model: string;
+            /** Requests */
+            requests: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -475,6 +692,84 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Vendor
+         * @description LLM vendors supported by advanced mode.
+         * @enum {string}
+         */
+        Vendor: "anthropic" | "openai" | "google" | "openai-compatible";
+        /** VendorOut */
+        VendorOut: {
+            vendor: components["schemas"]["Vendor"];
+            /** Default Model */
+            default_model: string | null;
+            /** Suggestions */
+            suggestions: string[];
+            /** Needs Api Key */
+            needs_api_key: boolean;
+            /** Needs Base Url */
+            needs_base_url: boolean;
+            /**
+             * Server Configured
+             * @description Usable without a key from the browser
+             */
+            server_configured: boolean;
+        };
+        /**
+         * VisionRequest
+         * @example {
+         *       "image": "data:image/png;base64,iVBORw0KGgo...",
+         *       "llm": {
+         *         "model": "claude-opus-5-5",
+         *         "vendor": "anthropic"
+         *       },
+         *       "rectangles": [
+         *         {
+         *           "height": 100,
+         *           "id": "R1",
+         *           "width": 140,
+         *           "x": 0,
+         *           "y": 0
+         *         },
+         *         {
+         *           "height": 20,
+         *           "id": "R2",
+         *           "width": 70,
+         *           "x": 120,
+         *           "y": 40
+         *         }
+         *       ]
+         *     }
+         */
+        VisionRequest: {
+            /** @default {} */
+            llm?: components["schemas"]["LLMChoice"];
+            /** Rectangles */
+            rectangles: components["schemas"]["RectangleIn"][];
+            /**
+             * Image
+             * @description PNG, JPEG or WebP data URL of the canvas
+             */
+            image: string;
+        };
+        /** VisionResult */
+        VisionResult: {
+            engine: components["schemas"]["SceneAnalysisOut"];
+            llm: components["schemas"]["VisionVerdict"];
+            agreement: components["schemas"]["Agreement"];
+            usage: components["schemas"]["UsageOut"];
+        };
+        /** VisionVerdict */
+        VisionVerdict: {
+            /** Pairs */
+            pairs: components["schemas"]["LLMPair"][];
+            /**
+             * Notes
+             * @description Anything uncertain in the image
+             * @default
+             */
+            notes?: string;
         };
         SendMessageRequest: {
             /** @example  */
@@ -843,6 +1138,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GenerateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vendors_api_v1_advanced_vendors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorOut"][];
+                };
+            };
+        };
+    };
+    vision_api_v1_advanced_vision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Vendor API key, sent per request and never stored. Optional when the server has its own key for the vendor. */
+                "X-LLM-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_api_v1_advanced_chat_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Vendor API key, sent per request and never stored. Optional when the server has its own key for the vendor. */
+                "X-LLM-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResult"];
                 };
             };
             /** @description Validation Error */

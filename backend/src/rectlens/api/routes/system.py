@@ -4,6 +4,7 @@ from rectlens import __version__
 from rectlens.api.schemas import HealthOut, InfoOut, LogLevelBody
 from rectlens.config import SettingsDep
 from rectlens.log import get_log_level, get_logger, set_log_level
+from rectlens.services.llm import server_llm_available
 
 router = APIRouter(tags=["system"])
 log = get_logger("api.system")
@@ -21,7 +22,8 @@ def info(settings: SettingsDep) -> InfoOut:
     return InfoOut(
         name="rectlens",
         version=__version__,
-        modes=["basic"],
+        modes=["basic", "advanced"],
+        server_llm=server_llm_available(settings),
         log_level=get_log_level(),
         max_scene_rectangles=settings.max_scene_rectangles,
         links={"repository": REPO_URL, "swagger": "/docs", "redoc": "/redoc"},

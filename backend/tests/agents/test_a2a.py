@@ -2,9 +2,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from rectlens.agents.a2a_server import HELP, respond
+from rectlens.api.app import create_app
 from rectlens.config import Settings
+from rectlens.services import llm
 
 
 def send(client: TestClient, *parts: dict[str, Any]) -> list[dict[str, Any]]:
@@ -76,9 +80,38 @@ def test_invalid_request_is_explained(agent_client: TestClient) -> None:
     [("0,0,1,1 5,5,1,1", 2), ("(0, 0, 1, 1) and (5.5, 5, 1, 1)", 2), ("A: 0,0,1,1", 1)],
 )
 def test_text_parsing(text: str, count: int) -> None:
-    _, data = respond([], text, Settings())
+    reply = respond([], text, Settings())
     if count < 2:
-        assert data is None
+        assert reply is None  # free text: goes to the LLM when one is configured
     else:
-        assert data is not None
-        assert len(data["rectangles"]) == count
+        assert reply is not None
+        assert reply[1] is not None
+        assert len(reply[1]["rectangles"]) == count
+
+
+def test_free_text_goes_to_the_server_llm(monkeypatch: pytest.MonkeyPatch) -> None:
+    def responder(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        reply = {
+            "message": "Two squares side by side.",
+            "actions": [
+                {"op": "add", "id": "R1", "x": 0, "y": 0, "width": 50, "height": 50},
+                {"op": "add", "id": "R2", "x": 50, "y": 0, "width": 50, "height": 50},
+            ],
+        }
+        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, reply)])
+
+    monkeypatch.setattr(llm, "build_model", lambda _config: FunctionModel(responder))
+    with TestClient(create_app(Settings(llm_api_key="server-key"))) as client:
+        text, data = send(client, {"text": "draw two touching squares"})
+    assert text["text"] == "Two squares side by side."
+    assert [r["id"] for r in data["data"]["rectangles"]] == ["R1", "R2"]
+
+
+def test_llm_failure_falls_back_to_help(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(_config: llm.LLMConfig) -> FunctionModel:
+        raise llm.LLMError(502, "llm_unreachable", "down")
+
+    monkeypatch.setattr(llm, "build_model", broken)
+    with TestClient(create_app(Settings(llm_api_key="server-key"))) as client:
+        (text,) = send(client, {"text": "hello"})
+    assert text["text"].startswith("The assistant is unavailable (llm_unreachable)")

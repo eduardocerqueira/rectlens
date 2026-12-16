@@ -59,13 +59,30 @@ function EmptyState() {
   )
 }
 
-export function ResultsPanel({ error, onFilter, onHover, onSelect }: Props) {
+/** Side panel wrapper; advanced mode puts the analysis in a tab next to Vision and Chat. */
+export function SidePanel({ children }: { children: React.ReactNode }) {
+  return (
+    <aside className="flex h-full w-full flex-col border-l bg-background md:w-96">
+      {children}
+    </aside>
+  )
+}
+
+export function ResultsPanel(props: Props) {
+  return (
+    <SidePanel>
+      <AnalysisContent {...props} />
+    </SidePanel>
+  )
+}
+
+export function AnalysisContent({ error, onFilter, onHover, onSelect }: Props) {
   const view = useSceneView()
   const { analysis } = view
   const pairs = visiblePairs({ ...view, hovered: null })
 
   return (
-    <aside className="flex h-full w-full flex-col border-l bg-background md:w-96">
+    <>
       <div className="border-b p-3">
         <h2 className="font-heading text-sm font-semibold">Analysis</h2>
         <p className="text-xs text-muted-foreground">
@@ -190,6 +207,6 @@ export function ResultsPanel({ error, onFilter, onHover, onSelect }: Props) {
           </TabsContent>
         </Tabs>
       )}
-    </aside>
+    </>
   )
 }

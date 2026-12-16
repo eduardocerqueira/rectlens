@@ -156,6 +156,7 @@ class InfoOut(BaseModel):
     name: str
     version: str
     modes: list[str]
+    server_llm: bool = Field(description="Advanced mode works without a browser-supplied key")
     log_level: str
     max_scene_rectangles: int
     links: dict[str, str]

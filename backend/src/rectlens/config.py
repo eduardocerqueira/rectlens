@@ -1,13 +1,25 @@
 """Runtime settings, read from ``RECTLENS_*`` environment variables."""
 
+from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+
+
+class Vendor(StrEnum):
+    """LLM vendors supported by advanced mode."""
+
+    ANTHROPIC = "anthropic"
+    OPENAI = "openai"
+    GOOGLE = "google"
+    OPENAI_COMPATIBLE = "openai-compatible"
+    """Any OpenAI-compatible endpoint (Ollama, vLLM, LM Studio...): needs ``base_url``."""
 
 
 class Settings(BaseSettings):
@@ -21,6 +33,17 @@ class Settings(BaseSettings):
     """Externally reachable base URL, advertised in the A2A agent card."""
     static_dir: Path | None = None
     """Built web UI to serve at ``/``; defaults to ``frontend/dist`` in a checkout."""
+
+    # Advanced mode. Browser users send their own key per request; these optional server-side
+    # values are the fallback (and what A2A text requests use). Never logged or returned.
+    llm_vendor: Vendor = Vendor.ANTHROPIC
+    llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_base_url: str | None = None
+    llm_allow_custom_base_url: bool = True
+    """Accept a per-request base URL (needed for OpenAI-compatible endpoints). Turn it off on
+    shared deployments: the server makes requests to whatever URL a client sends."""
+    max_vision_rectangles: int = 20
 
 
 @lru_cache
