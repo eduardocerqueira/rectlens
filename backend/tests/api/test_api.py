@@ -2,13 +2,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from rectlens import __version__
-from rectlens.api.app import create_app
-from rectlens.config import Settings
-
-
-@pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app(Settings()))
 
 
 def test_health(client: TestClient) -> None:
@@ -50,7 +43,9 @@ def test_analyze_rejects_invalid_rectangles(client: TestClient, width: float) ->
         "a": {"x": 0, "y": 0, "width": width, "height": 1},
         "b": {"x": 0, "y": 0, "width": 1, "height": 1},
     }
-    assert client.post("/api/v1/analyze", json=body).status_code == 422
+    response = client.post("/api/v1/analyze", json=body)
+    assert response.status_code == 422
+    assert response.json()["code"] == "validation_error"
 
 
 def test_swagger_is_served(client: TestClient) -> None:

@@ -4,7 +4,9 @@ import uvicorn
 from fastapi import FastAPI
 
 from rectlens import __version__
-from rectlens.api.routes import analysis, health
+from rectlens.api.errors import register_error_handlers
+from rectlens.api.middleware import register_middleware
+from rectlens.api.routes import analysis, rectangles, system
 from rectlens.config import Settings, get_settings
 from rectlens.log import configure_logging
 
@@ -15,13 +17,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
     app = FastAPI(
+        openapi_tags=[
+            {"name": "analysis", "description": "Intersection, containment and adjacency."},
+            {"name": "rectangles", "description": "Rectangle generators."},
+            {"name": "system", "description": "Health, metadata and runtime settings."},
+        ],
         title="rectlens API",
         version=__version__,
         summary="Intersection, containment and adjacency analysis for axis-aligned rectangles.",
         docs_url="/docs",
         redoc_url="/redoc",
     )
-    for module in (health, analysis):
+    app.dependency_overrides[get_settings] = lambda: settings
+    register_error_handlers(app)
+    register_middleware(app)
+    for module in (system, analysis, rectangles):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 

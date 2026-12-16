@@ -27,6 +27,7 @@ curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
 | Topic | |
 |---|---|
 | [Algorithms](docs/algorithms.md) | Definitions, edge cases and complexity |
+| [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
 
