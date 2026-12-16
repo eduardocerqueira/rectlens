@@ -28,4 +28,11 @@ nix develop .#demo --command ./scripts/demo.sh
 
 The `demo` shell is the usual dev shell plus ffmpeg. The script builds the UI, starts the API on port 8790 with empty monitoring data, and sends some CLI, MCP and A2A traffic. Playwright ([`frontend/demo/record.ts`](../../frontend/demo/record.ts)) records the UI, and ffmpeg converts each video to a GIF here. It then joins `drag.gif` and `monitoring.gif` into `rectlens.gif`, the README's animation.
 
+`DEMOS` records only some of them, e.g. `DEMOS=drag,monitoring`. The advanced demo (vision and chat) calls a real model, so it runs only with an Anthropic key in the environment. The script hands it to the demo API as its server-side key, so it is never typed in the browser and never shows in the video. Long waits for the model are cut from the GIF.
+
+```sh
+read -rsp "Anthropic API key: " ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+DEMOS=advanced nix develop .#demo --command ./scripts/demo.sh
+```
+
 Advanced mode is not recorded, because it needs a real LLM key. [modes.md](../modes.md) describes it.
