@@ -32,6 +32,7 @@ All of these are clients of one FastAPI backend, so every interface returns the 
 | Nix dev shell shared by development, CI and the container, *to keep a consistent environment from development, CI to production and avoid, it works on my machine* | [development](development.md#why-nix) |
 | `scripts/` as the single entry point for setup, lint, test, build, run, the container and the demos; CI calls the same scripts | [development](development.md#scripts) |
 | CI gate: ruff, mypy strict, pytest with a 90% coverage floor, prettier, eslint, tsc, vitest, a container smoke test | [contributing](contributing.md) |
+| A ruleset on `main`: changes only through a PR with green `lint`, `test` and `container` checks; no force-push, no deletion, no bypass | [contributing](contributing.md#rules) |
 | Container image: the UI and API in one image, non-root, with a health check and a data volume | [container](container.md) |
 | API types for the UI generated from the OpenAPI schema; lint fails if they are stale | [ui](ui.md#api-types) |
 | Recorded demos, checked against the engine while recording | [demos](demos/README.md) |
