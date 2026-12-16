@@ -10,26 +10,51 @@ from rectlens.api.schemas import (
     SceneAnalysisOut,
 )
 from rectlens.core import Relation, analyze, analyze_scene, generate
+from rectlens.services import monitoring
 
 
 def analyze_pair(a: RectangleIn, b: RectangleIn) -> PairAnalysisOut:
-    return PairAnalysisOut.model_validate(analyze(a.to_core(), b.to_core()))
+    with monitoring.timed() as t:
+        pair = PairAnalysisOut.model_validate(analyze(a.to_core(), b.to_core()))
+    relations = {r.value: 1 for r in pair.relations}
+    monitoring.record(
+        "analyses", kind="pair", rectangles=2, pairs=1, duration_ms=t["ms"], **relations
+    )
+    return pair
 
 
 def analyze_rectangles(rectangles: list[RectangleIn], max_rectangles: int) -> SceneAnalysisOut:
     if len(rectangles) > max_rectangles:
         raise ValueError(f"a scene accepts at most {max_rectangles} rectangles")
-    return SceneAnalysisOut.model_validate(analyze_scene([r.to_core() for r in rectangles]))
+    with monitoring.timed() as t:
+        scene = SceneAnalysisOut.model_validate(analyze_scene([r.to_core() for r in rectangles]))
+    monitoring.record(
+        "analyses",
+        kind="scene",
+        rectangles=len(scene.rectangles),
+        pairs=len(scene.pairs),
+        duration_ms=t["ms"],
+        **{r.value: n for r, n in scene.totals.items()},
+    )
+    return scene
 
 
 def generate_rectangles(request: GenerateRequest) -> GenerateOut:
-    rects = generate(
-        request.count,
-        request.scenario,
-        width=request.width,
-        height=request.height,
-        grid=request.grid,
-        seed=request.seed,
+    with monitoring.timed() as t:
+        rects = generate(
+            request.count,
+            request.scenario,
+            width=request.width,
+            height=request.height,
+            grid=request.grid,
+            seed=request.seed,
+        )
+    monitoring.record(
+        "analyses",
+        kind=f"generate:{request.scenario.value}",
+        rectangles=len(rects),
+        pairs=0,
+        duration_ms=t["ms"],
     )
     return GenerateOut(rectangles=[RectangleOut.model_validate(r) for r in rects])
 

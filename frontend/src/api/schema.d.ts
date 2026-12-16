@@ -170,6 +170,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitoring/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** KPIs and time series for the dashboard */
+        get: operations["summary_api_v1_monitoring_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API calls, newest first */
+        get: operations["requests_api_v1_monitoring_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Engine analyses, newest first */
+        get: operations["analyses_api_v1_monitoring_analyses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** MCP tool calls, A2A messages and LLM calls, newest first */
+        get: operations["agents_api_v1_monitoring_agents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Application log records, newest first */
+        get: operations["logs_api_v1_monitoring_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/export/{table}.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a table as CSV */
+        get: operations["export_api_v1_monitoring_export__table__csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete all monitoring data */
+        delete: operations["clear_api_v1_monitoring_data_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/.well-known/agent-card.json": {
         parameters: {
             query?: never;
@@ -261,6 +380,55 @@ export interface components {
             /** Shared */
             shared: components["schemas"]["SharedSideOut"][];
         };
+        /** AgentRow */
+        AgentRow: {
+            /** Id */
+            id: number;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Client */
+            client: string | null;
+            /** Protocol */
+            protocol: string;
+            /** Operation */
+            operation: string;
+            /** Vendor */
+            vendor: string | null;
+            /** Model */
+            model: string | null;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Ok */
+            ok: boolean;
+            /** Error */
+            error: string | null;
+            /** Agreement */
+            agreement: number | null;
+        };
+        /** AgentStats */
+        AgentStats: {
+            /** Total */
+            total: number;
+            /** Failed */
+            failed: number;
+            /** By Protocol */
+            by_protocol: {
+                [key: string]: number;
+            };
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Mean Agreement */
+            mean_agreement: number | null;
+        };
         /** Agreement */
         Agreement: {
             /**
@@ -274,6 +442,59 @@ export interface components {
             total: number;
             /** Pairs */
             pairs: components["schemas"]["PairComparison"][];
+        };
+        /** AnalysisRow */
+        AnalysisRow: {
+            /** Id */
+            id: number;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Client */
+            client: string;
+            /** Kind */
+            kind: string;
+            /** Rectangles */
+            rectangles: number;
+            /** Pairs */
+            pairs: number;
+            /** Intersection */
+            intersection: number | null;
+            /** Containment */
+            containment: number | null;
+            /** Adjacency */
+            adjacency: number | null;
+            /** Identical */
+            identical: number | null;
+            /** Separate */
+            separate: number | null;
+            /** Duration Ms */
+            duration_ms: number;
+        };
+        /** AnalysisStats */
+        AnalysisStats: {
+            /** Total */
+            total: number;
+            /** Pairs */
+            pairs: number;
+            /** Relations */
+            relations: {
+                [key: string]: number;
+            };
+        };
+        /** Bucket */
+        Bucket: {
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** By Client */
+            by_client: {
+                [key: string]: number;
+            };
         };
         /** ChatRequest */
         ChatRequest: {
@@ -454,6 +675,62 @@ export interface components {
              */
             level: "DEBUG" | "INFO" | "WARNING" | "ERROR" | "CRITICAL";
         };
+        /** LogRow */
+        LogRow: {
+            /** Id */
+            id: number;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Level */
+            level: string;
+            /** Logger */
+            logger: string;
+            /** Message */
+            message: string;
+        };
+        /** Page[AgentRow] */
+        Page_AgentRow_: {
+            /** Items */
+            items: components["schemas"]["AgentRow"][];
+            /**
+             * Total
+             * @description Rows matching the filters, for pagination
+             */
+            total: number;
+        };
+        /** Page[AnalysisRow] */
+        Page_AnalysisRow_: {
+            /** Items */
+            items: components["schemas"]["AnalysisRow"][];
+            /**
+             * Total
+             * @description Rows matching the filters, for pagination
+             */
+            total: number;
+        };
+        /** Page[LogRow] */
+        Page_LogRow_: {
+            /** Items */
+            items: components["schemas"]["LogRow"][];
+            /**
+             * Total
+             * @description Rows matching the filters, for pagination
+             */
+            total: number;
+        };
+        /** Page[RequestRow] */
+        Page_RequestRow_: {
+            /** Items */
+            items: components["schemas"]["RequestRow"][];
+            /**
+             * Total
+             * @description Rows matching the filters, for pagination
+             */
+            total: number;
+        };
         /** PairAnalysisOut */
         PairAnalysisOut: {
             a: components["schemas"]["RectangleOut"];
@@ -569,6 +846,43 @@ export interface components {
          * @enum {string}
          */
         Relation: "intersection" | "containment" | "adjacency" | "identical" | "separate";
+        /** RequestRow */
+        RequestRow: {
+            /** Id */
+            id: number;
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /** Client */
+            client: string;
+            /** Method */
+            method: string;
+            /** Path */
+            path: string;
+            /** Status */
+            status: number;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Request Id */
+            request_id: string | null;
+        };
+        /** RequestStats */
+        RequestStats: {
+            /** Total */
+            total: number;
+            /** Errors */
+            errors: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** By Client */
+            by_client: {
+                [key: string]: number;
+            };
+        };
         /**
          * Scenario
          * @enum {string}
@@ -650,6 +964,26 @@ export interface components {
          * @enum {string}
          */
         Side: "left" | "right" | "top" | "bottom";
+        /** Summary */
+        Summary: {
+            /** Window Seconds */
+            window_seconds: number;
+            requests: components["schemas"]["RequestStats"];
+            analyses: components["schemas"]["AnalysisStats"];
+            agents: components["schemas"]["AgentStats"];
+            /**
+             * Logs
+             * @description Log records per level
+             */
+            logs: {
+                [key: string]: number;
+            };
+            /**
+             * Timeline
+             * @description API calls per time bucket and client
+             */
+            timeline: components["schemas"]["Bucket"][];
+        };
         /** UpdateAction */
         UpdateAction: {
             /**
@@ -1240,6 +1574,240 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    summary_api_v1_monitoring_summary_get: {
+        parameters: {
+            query?: {
+                /** @description Time window, newest data last */
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requests_api_v1_monitoring_requests_get: {
+        parameters: {
+            query?: {
+                /** @description Time window, newest data last */
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                client?: string | null;
+                method?: string | null;
+                status?: number | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RequestRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyses_api_v1_monitoring_analyses_get: {
+        parameters: {
+            query?: {
+                /** @description Time window, newest data last */
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                client?: string | null;
+                kind?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AnalysisRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agents_api_v1_monitoring_agents_get: {
+        parameters: {
+            query?: {
+                /** @description Time window, newest data last */
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                protocol?: ("mcp" | "a2a" | "llm") | null;
+                operation?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AgentRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logs_api_v1_monitoring_logs_get: {
+        parameters: {
+            query?: {
+                /** @description Time window, newest data last */
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                level?: ("DEBUG" | "INFO" | "WARNING" | "ERROR" | "CRITICAL") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LogRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_v1_monitoring_export__table__csv_get: {
+        parameters: {
+            query?: {
+                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                client?: string | null;
+                method?: string | null;
+                status?: number | null;
+                kind?: string | null;
+                protocol?: string | null;
+                operation?: string | null;
+                level?: string | null;
+            };
+            header?: never;
+            path: {
+                table: "requests" | "analyses" | "agents" | "logs";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_api_v1_monitoring_data_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

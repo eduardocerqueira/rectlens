@@ -12,6 +12,9 @@ Base path: `/api/v1`
 | `GET` | `/advanced/vendors` | LLM vendors, default models, suggestions |
 | `POST` | `/advanced/vision` | LLM classifies a canvas image; the engine grades it ([modes](modes.md)) |
 | `POST` | `/advanced/chat` | Natural-language request → answer + canvas actions ([modes](modes.md)) |
+| `GET` | `/monitoring/summary`, `/monitoring/{requests,analyses,agents,logs}` | Recorded activity and totals ([monitoring](monitoring.md)) |
+| `GET` | `/monitoring/export/{table}.csv` | CSV export of one table |
+| `DELETE` | `/monitoring/data` | Clear the recorded data |
 | `GET` | `/health` | Liveness and version |
 | `GET` | `/info` | Version, modes, limits, links |
 | `GET` `PUT` | `/settings/log-level` | Read or change the log level at runtime |

@@ -41,6 +41,7 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | [Web UI](docs/ui.md) | Canvas: draw, generate, auto-analyze every pair |
 | [CLI](docs/cli.md) | `rectlens analyze`, `scene`, `generate`… |
 | [Agents](docs/agents.md) | MCP server, A2A agent, Claude skill |
+| [Monitoring](docs/monitoring.md) | API calls, analyses, MCP/A2A/LLM calls and logs, with charts and CSV export |
 | [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
 | [Container](docs/container.md) | Docker image, build and run scripts |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |

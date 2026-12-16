@@ -8,10 +8,14 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 
 from rectlens.log import get_logger
+from rectlens.services import monitoring
 
 CLIENT_HEADER = "X-RectLens-Client"
 REQUEST_ID_HEADER = "X-Request-ID"
 log = get_logger("api.requests")
+
+_RECORDED = ("/api/", "/mcp", "/a2a", "/.well-known/")
+_NOT_RECORDED = ("/api/v1/monitoring",)  # the dashboard polls; keep it out of its own data
 
 
 def client_of(request: Request) -> str:
@@ -20,7 +24,7 @@ def client_of(request: Request) -> str:
         return "mcp"
     if path.startswith(("/a2a", "/.well-known/agent-card")):
         return "a2a"
-    return request.headers.get(CLIENT_HEADER, "http")
+    return request.headers.get(CLIENT_HEADER, "http")[:32] or "http"
 
 
 def register_middleware(app: FastAPI) -> None:
@@ -31,8 +35,20 @@ def register_middleware(app: FastAPI) -> None:
         request_id = request.headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex
         client = client_of(request)
         start = time.perf_counter()
-        response = await call_next(request)
+        with monitoring.client_scope(client):
+            response = await call_next(request)
         elapsed_ms = (time.perf_counter() - start) * 1000
+        path = request.url.path
+        if path.startswith(_RECORDED) and not path.startswith(_NOT_RECORDED):
+            monitoring.record(
+                "requests",
+                client=client,
+                method=request.method,
+                path=path,
+                status=response.status_code,
+                duration_ms=round(elapsed_ms, 3),
+                request_id=request_id,
+            )
         response.headers[REQUEST_ID_HEADER] = request_id
         log.info(
             "%s %s -> %d (%.1f ms) client=%s id=%s",

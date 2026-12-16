@@ -9,6 +9,7 @@ from rectlens.agents.a2a_server import HELP, respond
 from rectlens.api.app import create_app
 from rectlens.config import Settings
 from rectlens.services import llm
+from rectlens.services.monitoring import get_store
 
 
 def send(client: TestClient, *parts: dict[str, Any]) -> list[dict[str, Any]]:
@@ -115,3 +116,14 @@ def test_llm_failure_falls_back_to_help(monkeypatch: pytest.MonkeyPatch) -> None
     with TestClient(create_app(Settings(llm_api_key="server-key"))) as client:
         (text,) = send(client, {"text": "hello"})
     assert text["text"].startswith("The assistant is unavailable (llm_unreachable)")
+
+
+def test_messages_are_monitored(agent_client: TestClient) -> None:
+    send(agent_client, {"text": "A=0,0,20,20 B=0,5,5,5"})
+    send(agent_client, {"text": "hello"})
+    store = get_store()
+    assert store is not None
+    agents, _ = store.rows("agents", filters={"protocol": "a2a"})
+    assert [a["operation"] for a in agents] == ["help", "analyze"]
+    analyses, _ = store.rows("analyses", filters={"client": "a2a"})
+    assert len(analyses) == 1

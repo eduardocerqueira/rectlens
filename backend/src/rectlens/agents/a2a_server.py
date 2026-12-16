@@ -7,6 +7,7 @@ Endpoints: agent card at ``/.well-known/agent-card.json``, JSON-RPC at ``/a2a``.
 from __future__ import annotations
 
 import re
+import time
 from typing import Any
 
 from a2a.helpers import get_data_parts, get_message_text, new_data_part, new_message, new_text_part
@@ -30,7 +31,7 @@ from rectlens.api.schemas import GenerateRequest, RectangleIn
 from rectlens.config import Settings
 from rectlens.core import Scenario
 from rectlens.log import get_logger
-from rectlens.services import analysis, llm
+from rectlens.services import analysis, llm, monitoring
 
 A2A_PATH = "/a2a"
 log = get_logger("agents.a2a")
@@ -128,11 +129,25 @@ class RectLensExecutor(AgentExecutor):
         message = context.message
         data_parts = get_data_parts(message.parts) if message else []
         text = get_message_text(message) if message else ""
-        try:
-            reply = respond(data_parts, text, self.settings)
-        except (ValueError, ValidationError) as exc:
-            reply = f"Invalid request: {exc}\n\n{HELP}", None
-        summary, data = reply or await ask_llm(text, self.settings)
+        start = time.perf_counter()
+        operation = "analyze"
+        with monitoring.client_scope("a2a"):
+            try:
+                reply = respond(data_parts, text, self.settings)
+            except (ValueError, ValidationError) as exc:
+                operation, reply = "invalid", (f"Invalid request: {exc}\n\n{HELP}", None)
+            if reply is None:
+                operation = "chat"
+                reply = await ask_llm(text, self.settings)
+        summary, data = reply
+        monitoring.record(
+            "agents",
+            client="a2a",
+            protocol="a2a",
+            operation=operation if data is not None or operation != "chat" else "help",
+            duration_ms=(time.perf_counter() - start) * 1000,
+            ok=operation != "invalid",
+        )
         log.info("a2a request handled: %s", summary.splitlines()[0])
         parts = [new_text_part(summary)]
         if data is not None:

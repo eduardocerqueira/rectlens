@@ -31,9 +31,13 @@ With **Settings → Mode → Advanced**, choose a vendor, a model and an API key
 
 The key stays in the browser and goes out in a header, one request at a time. See [modes](modes.md).
 
+## Monitoring
+
+The **Monitoring** page shows what the API served: KPI tiles, API calls over time per client, relations found and agent calls per protocol, then paged tables of API calls, analyses, agent calls and logs with filters and CSV export. A **Live** switch refreshes it every 5 seconds. See [monitoring](monitoring.md).
+
 ## Header
 
-The header shows the version (from `/api/v1/info`) and links to **Canvas** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.
+The header shows the version (from `/api/v1/info`) and links to **Canvas**, **Monitoring** and **Help**. Icon buttons open Swagger (`/docs`, in a new tab), the docs, the demo videos and the GitHub repo. There is also a theme toggle and **Settings**, which holds the mode, the API log level (changed at runtime) and the theme.
 
 ## API types
 

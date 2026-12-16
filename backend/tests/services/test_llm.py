@@ -32,7 +32,7 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from rectlens.api.schemas import RectangleIn
 from rectlens.config import Settings, Vendor
 from rectlens.core import AdjacencyKind, Relation
-from rectlens.services import analysis, llm
+from rectlens.services import analysis, llm, monitoring
 
 pytestmark = pytest.mark.anyio
 
@@ -333,3 +333,55 @@ async def test_vendor_errors_are_translated(exc: Exception, status: int, code: s
     with pytest.raises(llm.LLMError) as err:
         await llm.chat("hi", [], [], config=CONFIG, settings=SETTINGS, factory=factory(responder))
     assert (err.value.status, err.value.code) == (status, code)
+
+
+# --------------------------------------------------------------------------- monitoring
+
+
+async def test_llm_calls_are_monitored() -> None:
+    store = monitoring.configure(None)
+    assert store is not None
+
+    def responder(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        if not tool_returns(messages[-1]):
+            return ModelResponse(
+                parts=[
+                    ToolCallPart("check_scene", {"rectangles": [R1.model_dump(), R2.model_dump()]})
+                ]
+            )
+        return final(info, {"message": "ok", "actions": []})
+
+    with monitoring.client_scope("ui"):
+        await llm.chat("hi", [], [], config=CONFIG, settings=SETTINGS, factory=factory(responder))
+        await llm.vision_check(
+            [R1, R2, R3],
+            b"",
+            "image/png",
+            config=CONFIG,
+            settings=SETTINGS,
+            factory=factory(
+                lambda m, info: final(info, {"pairs": [p.model_dump() for p in TRUTH]})
+            ),
+        )
+        with pytest.raises(llm.LLMError):
+            await llm.chat("hi", [], [], config=CONFIG, settings=SETTINGS, factory=factory(_fail))
+
+    agents, _ = store.rows("agents", filters={"protocol": "llm"})
+    assert [(a["operation"], a["ok"], a["error"]) for a in agents] == [
+        ("chat", 0, "llm_unreachable"),
+        ("vision", 1, None),
+        ("chat", 1, None),
+    ]
+    assert agents[1]["agreement"] == 1.0
+    assert {a["client"] for a in agents} == {"ui"}
+    assert agents[2]["model"] == "claude-opus-5-5"
+    assert agents[2]["input_tokens"] > 0
+    clients = [a["client"] for a in store.rows("analyses")[0]]
+    assert clients == [
+        "ui",
+        "llm",
+    ]  # vision's engine check is the user's; the tool call is the model's
+
+
+def _fail(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+    raise ModelConnectionError("m", "refused")

@@ -70,6 +70,8 @@ Settings come from `RECTLENS_*` environment variables, or from a `.env` file in 
 | `RECTLENS_MAX_SCENE_RECTANGLES` | `500` | Upper bound for scene analysis |
 | `RECTLENS_PUBLIC_URL` | `http://127.0.0.1:8000` | URL advertised in the A2A agent card |
 | `RECTLENS_STATIC_DIR` | `frontend/dist` | Built UI served at `/` |
+| `RECTLENS_DATA_DIR` | unset (in memory) | Folder for the monitoring database; the scripts use `./data` |
+| `RECTLENS_MONITORING_ENABLED` | `true` | Record API calls, analyses, agent calls and logs, see [monitoring](monitoring.md) |
 | `RECTLENS_LLM_*` | unset | Optional server-side LLM for advanced mode, see [modes](modes.md) |
 
 ## Layout

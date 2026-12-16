@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     """Externally reachable base URL, advertised in the A2A agent card."""
     static_dir: Path | None = None
     """Built web UI to serve at ``/``; defaults to ``frontend/dist`` in a checkout."""
+    data_dir: Path | None = None
+    """Where the monitoring database lives; unset keeps monitoring in memory."""
+    monitoring_enabled: bool = True
 
     # Advanced mode. Browser users send their own key per request; these optional server-side
     # values are the fallback (and what A2A text requests use). Never logged or returned.

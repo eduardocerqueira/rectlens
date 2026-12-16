@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
+import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
@@ -45,7 +46,7 @@ from rectlens.config import Settings, Vendor
 from rectlens.core import AdjacencyKind, Relation, Scenario
 from rectlens.core.definitions import DEFINITIONS
 from rectlens.log import get_logger
-from rectlens.services import analysis
+from rectlens.services import analysis, monitoring
 
 # A server owns its output and must not phone home for version checks.
 pydantic_ai.BANNER_ENABLED = False
@@ -216,6 +217,49 @@ class UsageOut(BaseModel):
         )
 
 
+async def _run[T](
+    operation: str, config: LLMConfig, run: Callable[[], Awaitable[T]]
+) -> tuple[T, float]:
+    """Run an agent as the ``llm`` client (so its engine calls are attributed to it),
+    translate vendor errors, and record failures; returns the result and its duration."""
+    caller = monitoring.current_client.get()
+    start = time.perf_counter()
+    try:
+        with monitoring.client_scope("llm"):
+            return await run(), (time.perf_counter() - start) * 1000
+    except AgentRunError as exc:
+        error = _translate(exc)
+        monitoring.record(
+            "agents",
+            client=caller,
+            protocol="llm",
+            operation=operation,
+            vendor=config.vendor.value,
+            model=config.model,
+            duration_ms=(time.perf_counter() - start) * 1000,
+            ok=False,
+            error=error.code,
+        )
+        raise error from exc
+
+
+def _record_success(
+    operation: str, config: LLMConfig, usage: RunUsage, ms: float, agreement: float | None = None
+) -> None:
+    monitoring.record(
+        "agents",
+        protocol="llm",
+        operation=operation,
+        vendor=config.vendor.value,
+        model=config.model,
+        input_tokens=usage.input_tokens,
+        output_tokens=usage.output_tokens,
+        duration_ms=ms,
+        ok=True,
+        agreement=agreement,
+    )
+
+
 # --------------------------------------------------------------------------- vision
 
 VISION_INSTRUCTIONS = f"""\
@@ -313,21 +357,21 @@ async def vision_check(
     engine = analysis.analyze_rectangles(rectangles, settings.max_scene_rectangles)
     labels = ", ".join(r.id or "" for r in engine.rectangles)
     prompt = f"Rectangles on the canvas: {labels}. Classify all {len(engine.pairs)} pairs."
-    try:
-        run = await vision_agent.run(
+    run, ms = await _run(
+        "vision",
+        config,
+        lambda: vision_agent.run(
             [prompt, BinaryContent(data=image, media_type=media_type)],
             model=factory(config),
             model_settings=model_settings(config),
             usage_limits=_LIMITS,
-        )
-    except AgentRunError as exc:
-        raise _translate(exc) from exc
+        ),
+    )
+    agreement = compare(engine, run.output)
+    _record_success("vision", config, run.usage, ms, agreement.score)
     log.info("vision check with %s:%s", config.vendor, config.model)
     return VisionResult(
-        engine=engine,
-        llm=run.output,
-        agreement=compare(engine, run.output),
-        usage=UsageOut.of(config, run.usage),
+        engine=engine, llm=run.output, agreement=agreement, usage=UsageOut.of(config, run.usage)
     )
 
 
@@ -475,17 +519,19 @@ async def chat(
     labelled = [
         r if r.id else r.model_copy(update={"id": f"R{i}"}) for i, r in enumerate(rectangles, 1)
     ]
-    try:
-        run = await chat_agent.run(
+    run, ms = await _run(
+        "chat",
+        config,
+        lambda: chat_agent.run(
             message,
             message_history=_history(history),
             deps=ChatDeps(rectangles=labelled, settings=settings),
             model=factory(config),
             model_settings=model_settings(config),
             usage_limits=_LIMITS,
-        )
-    except AgentRunError as exc:
-        raise _translate(exc) from exc
+        ),
+    )
+    _record_success("chat", config, run.usage, ms)
     log.info("chat with %s:%s, %d actions", config.vendor, config.model, len(run.output.actions))
     return ChatResult(
         message=run.output.message,

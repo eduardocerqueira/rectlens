@@ -12,9 +12,11 @@ from rectlens.agents.mcp_server import build_mcp_server
 from rectlens.api.errors import register_error_handlers
 from rectlens.api.middleware import register_middleware
 from rectlens.api.routes import advanced, analysis, rectangles, system
+from rectlens.api.routes import monitoring as monitoring_routes
 from rectlens.api.spa import find_static_dir, mount_spa
 from rectlens.config import Settings, get_settings
 from rectlens.log import configure_logging
+from rectlens.services import monitoring
 
 API_PREFIX = "/api/v1"
 
@@ -22,6 +24,7 @@ API_PREFIX = "/api/v1"
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    monitoring.configure(settings.data_dir, enabled=settings.monitoring_enabled)
     mcp = build_mcp_server(settings)
     mcp_app = mcp.streamable_http_app(
         streamable_http_path="/mcp", stateless_http=True, json_response=True, host=settings.host
@@ -38,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {"name": "analysis", "description": "Intersection, containment and adjacency."},
             {"name": "rectangles", "description": "Rectangle generators."},
             {"name": "advanced", "description": "LLM mode: vision check and chat."},
+            {"name": "monitoring", "description": "API calls, analyses, agents and logs."},
             {"name": "system", "description": "Health, metadata and runtime settings."},
             {"name": "A2A: Agent Card", "description": "Agent-to-agent discovery."},
             {"name": "A2A: JSON-RPC", "description": "Agent-to-agent messages."},
@@ -51,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.dependency_overrides[get_settings] = lambda: settings
     register_error_handlers(app)
     register_middleware(app)
-    for module in (system, analysis, rectangles, advanced):
+    for module in (system, analysis, rectangles, advanced, monitoring_routes):
         app.include_router(module.router, prefix=API_PREFIX)
     # Agent interfaces: same service layer as REST. MCP routes go in before the SPA fallback.
     app.router.routes.extend(mcp_app.routes)

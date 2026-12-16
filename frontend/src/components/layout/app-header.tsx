@@ -25,6 +25,7 @@ import { SettingsSheet } from "./settings-sheet"
 
 const NAV = [
   { to: "/", label: "Canvas" },
+  { to: "/monitoring", label: "Monitoring" },
   { to: "/help", label: "Help" },
 ]
 

@@ -3,6 +3,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from rectlens.services.monitoring import get_store
+
 HEADERS = {"accept": "application/json, text/event-stream"}
 CROSSING = [{"x": 0, "y": 0, "width": 14, "height": 10}, {"x": 12, "y": 4, "width": 7, "height": 2}]
 
@@ -71,3 +73,32 @@ def test_definitions_resource(agent_client: TestClient) -> None:
 def test_dns_rebinding_protection(agent_client: TestClient, host: str) -> None:
     response = agent_client.post("/mcp", json={}, headers={**HEADERS, "host": host})
     assert response.status_code == 421
+
+
+def test_tool_calls_are_monitored(agent_client: TestClient) -> None:
+    call(agent_client, "analyze_scene", rectangles=CROSSING)
+    rpc(
+        agent_client,
+        "tools/call",
+        {"name": "analyze_scene", "arguments": {"rectangles": CROSSING * 6}},
+    )
+    bad = {"x": 0, "y": 0, "width": -9876, "height": 1}
+    rpc(agent_client, "tools/call", {"name": "analyze_pair", "arguments": {"a": bad, "b": bad}})
+    rpc(agent_client, "tools/call", {"name": "no_such_tool", "arguments": {}})
+    store = get_store()
+    assert store is not None
+    agents, _ = store.rows("agents", filters={"protocol": "mcp"})
+    assert [(a["operation"], a["ok"]) for a in agents] == [
+        ("no_such_tool", 0),
+        ("analyze_pair", 0),
+        ("analyze_scene", 0),
+        ("analyze_scene", 1),
+    ]
+    assert "no_such_tool" in agents[0]["error"]
+    # Rejected arguments are named, their values are not kept.
+    assert agents[1]["error"] == "invalid arguments: a.width, b.width"
+    assert "at most 10" in agents[2]["error"]
+    analyses, _ = store.rows("analyses")
+    assert analyses[0]["client"] == "mcp"
+    requests, _ = store.rows("requests", filters={"client": "mcp"})
+    assert len(requests) == 4
