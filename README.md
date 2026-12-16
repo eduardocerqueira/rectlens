@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml) `v0.10.0-alpha`
 
+**Try it live:** https://rectlens.eduardocerqueira.com (Swagger at [/docs](https://rectlens.eduardocerqueira.com/docs)). It is a temporary deployment for review; see [docs/deploy.md](docs/deploy.md).
+
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
 
 You can use it from a **web canvas**, the **CLI**, the **REST API**, or by agents over **MCP** and **A2A**. All of them go through the same API. An optional **advanced mode** adds an LLM: Claude, OpenAI, Gemini or any OpenAI-compatible model, with your own key. It classifies a picture of the canvas, the engine grades it, and a chat edits the canvas.
@@ -44,6 +46,7 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | [Monitoring](docs/monitoring.md) | API calls, analyses, MCP/A2A/LLM calls and logs, with charts and CSV export |
 | [API](docs/api.md) | Endpoints, payloads, errors, logging (Swagger at `/docs`) |
 | [Container](docs/container.md) | Docker image, build and run scripts |
+| [Deployment](docs/deploy.md) | The public Cloud Run instance: settings, redeploy, shutdown |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
 | [Demos](docs/demos/README.md) | Recorded walkthroughs of the canvas and monitoring |

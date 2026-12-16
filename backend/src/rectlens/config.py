@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends
-from pydantic import SecretStr
+from pydantic import SecretStr, StringConstraints
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     data_dir: Path | None = None
     """Where the monitoring database lives; unset keeps monitoring in memory."""
     monitoring_enabled: bool = True
+    web_analytics_token: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9]+$")] | None = None
+    """Cloudflare Web Analytics site token. When set, the UI page loads Cloudflare's beacon,
+    which counts page views by country, browser and path. Unset: no third-party script."""
 
     # Advanced mode. Browser users send their own key per request; these optional server-side
     # values are the fallback (and what A2A text requests use). Never logged or returned.

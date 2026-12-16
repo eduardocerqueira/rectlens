@@ -11,7 +11,7 @@ from rectlens.config import Settings
 @pytest.fixture
 def spa_client(tmp_path: Path) -> TestClient:
     (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text("<html>rectlens ui</html>")
+    (tmp_path / "index.html").write_text("<html><body>rectlens ui</body></html>")
     (tmp_path / "favicon.svg").write_text("<svg/>")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)")
     return TestClient(create_app(Settings(static_dir=tmp_path)))
@@ -39,3 +39,20 @@ def test_path_traversal_falls_back_to_index(spa_client: TestClient) -> None:
 
 def test_missing_static_dir_is_ignored(tmp_path: Path) -> None:
     assert find_static_dir(tmp_path) is None
+
+
+def test_no_analytics_script_by_default(spa_client: TestClient) -> None:
+    assert "cloudflareinsights" not in spa_client.get("/").text
+
+
+def test_analytics_beacon_with_a_token(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<html><body>rectlens ui</body></html>")
+    client = TestClient(create_app(Settings(static_dir=tmp_path, web_analytics_token="abc123")))
+    for path in ("/", "/help", "/index.html"):
+        html = client.get(path).text
+        assert 'data-cf-beacon=\'{"token": "abc123"}\'></script></body>' in html
+
+
+def test_analytics_token_must_be_alphanumeric() -> None:
+    with pytest.raises(ValueError, match=r"should match pattern"):
+        Settings(web_analytics_token='x"><script>alert(1)</script>')

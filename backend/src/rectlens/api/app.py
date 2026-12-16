@@ -61,7 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.router.routes.extend(mcp_app.routes)
     mount_a2a(app, settings)
     if static_dir := find_static_dir(settings.static_dir):
-        mount_spa(app, static_dir)
+        mount_spa(app, static_dir, settings.web_analytics_token)
     return app
 
 
