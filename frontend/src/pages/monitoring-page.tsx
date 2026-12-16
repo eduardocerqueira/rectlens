@@ -19,6 +19,7 @@ import {
 } from "@/features/monitoring/use-monitoring"
 
 const WINDOWS: [Window, string][] = [
+  ["5m", "Last 5 minutes"],
   ["15m", "Last 15 minutes"],
   ["1h", "Last hour"],
   ["24h", "Last 24 hours"],

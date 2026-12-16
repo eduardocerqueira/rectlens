@@ -15,7 +15,8 @@ REQUEST_ID_HEADER = "X-Request-ID"
 log = get_logger("api.requests")
 
 _RECORDED = ("/api/", "/mcp", "/a2a", "/.well-known/")
-_NOT_RECORDED = ("/api/v1/monitoring",)  # the dashboard polls; keep it out of its own data
+# Pollers: the dashboard itself, and health checks (scripts, Docker every few seconds).
+_NOT_RECORDED = ("/api/v1/monitoring", "/api/v1/health")
 
 
 def client_of(request: Request) -> str:

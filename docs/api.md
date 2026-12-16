@@ -81,6 +81,7 @@ Every error has the same shape:
 ## Logging and tracing
 
 - The log level defaults to `ERROR`. Change it with `RECTLENS_LOG_LEVEL` at startup, or at runtime with `PUT /api/v1/settings/log-level {"level": "INFO"}`.
+- The log level sets what the API prints. [Monitoring](monitoring.md) keeps INFO and above in its Logs tab, whatever the level.
 - At `INFO`, every request is logged with its method, path, status, duration, client and request id.
 - Clients identify themselves with the `X-RectLens-Client` header (`ui`, `cli`, `mcp`, `a2a`…).
 - `X-Request-ID` is echoed back, or generated when the client doesn't send one.

@@ -12,8 +12,8 @@ from rectlens.services.monitoring import MonitoringStore, get_store
 
 router = APIRouter(prefix="/monitoring", tags=["monitoring"])
 
-Window = Literal["15m", "1h", "24h", "7d", "all"]
-_SECONDS = {"15m": 900, "1h": 3600, "24h": 86_400, "7d": 604_800}
+Window = Literal["5m", "15m", "1h", "24h", "7d", "all"]
+_SECONDS = {"5m": 300, "15m": 900, "1h": 3600, "24h": 86_400, "7d": 604_800}
 Table = Literal["requests", "analyses", "agents", "logs"]
 
 WindowQuery = Annotated[Window, Query(description="Time window, newest data last")]

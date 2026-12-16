@@ -23,7 +23,7 @@ export const CLIENT_LABELS: Record<string, string> = {
   mcp: "MCP",
   a2a: "A2A",
   llm: "LLM",
-  http: "Other HTTP",
+  http: "Other clients",
   other: "Other",
 }
 

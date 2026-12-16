@@ -1581,7 +1581,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Time window, newest data last */
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
             };
             header?: never;
             path?: never;
@@ -1613,7 +1613,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Time window, newest data last */
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
                 client?: string | null;
                 method?: string | null;
                 status?: number | null;
@@ -1650,7 +1650,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Time window, newest data last */
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
                 client?: string | null;
                 kind?: string | null;
                 limit?: number;
@@ -1686,7 +1686,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Time window, newest data last */
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
                 protocol?: ("mcp" | "a2a" | "llm") | null;
                 operation?: string | null;
                 limit?: number;
@@ -1722,7 +1722,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Time window, newest data last */
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
                 level?: ("DEBUG" | "INFO" | "WARNING" | "ERROR" | "CRITICAL") | null;
                 limit?: number;
                 offset?: number;
@@ -1756,7 +1756,7 @@ export interface operations {
     export_api_v1_monitoring_export__table__csv_get: {
         parameters: {
             query?: {
-                window?: "15m" | "1h" | "24h" | "7d" | "all";
+                window?: "5m" | "15m" | "1h" | "24h" | "7d" | "all";
                 client?: string | null;
                 method?: string | null;
                 status?: number | null;
