@@ -26,6 +26,6 @@ API calls from the UI, CLI, MCP and A2A, live updates, the tables and CSV export
 nix develop .#demo --command ./scripts/demo.sh
 ```
 
-The `demo` shell is the usual dev shell plus ffmpeg. The script builds the UI, starts the API on port 8790 with empty monitoring data, and sends some CLI, MCP and A2A traffic. Playwright ([`frontend/demo/record.ts`](../../frontend/demo/record.ts)) records the UI, and ffmpeg converts each video to a GIF here.
+The `demo` shell is the usual dev shell plus ffmpeg. The script builds the UI, starts the API on port 8790 with empty monitoring data, and sends some CLI, MCP and A2A traffic. Playwright ([`frontend/demo/record.ts`](../../frontend/demo/record.ts)) records the UI, and ffmpeg converts each video to a GIF here. It then joins `drag.gif` and `monitoring.gif` into `rectlens.gif`, the README's animation.
 
 Advanced mode is not recorded, because it needs a real LLM key. [modes.md](../modes.md) describes it.

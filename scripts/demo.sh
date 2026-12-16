@@ -53,3 +53,9 @@ for video in "$WORK"/video/*.webm; do
     "$gif"
   echo "$(du -h "$gif" | cut -f1)  ${gif#"$ROOT"/}"
 done
+
+step "README hero: drag + monitoring"
+ffmpeg -loglevel error -y -i "$ROOT/docs/demos/drag.gif" -i "$ROOT/docs/demos/monitoring.gif" -filter_complex \
+  "[0:v][1:v]concat=n=2:v=1[v];[v]split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+  "$ROOT/docs/demos/rectlens.gif"
+echo "$(du -h "$ROOT/docs/demos/rectlens.gif" | cut -f1)  docs/demos/rectlens.gif"
