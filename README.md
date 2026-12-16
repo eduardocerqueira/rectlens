@@ -2,7 +2,7 @@
 
 **Spatial relationship analysis for axis-aligned rectangles: intersection, containment and adjacency.**
 
-`v0.10.0-alpha`
+[![CI](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml/badge.svg)](https://github.com/eduardocerqueira/rectlens/actions/workflows/ci.yml) `v0.10.0-alpha`
 
 rectlens classifies how rectangles relate to each other. The labels are **intersection** (with the crossing points), **containment**, and **adjacency** (proper, sub-line or partial), and a pair can carry several at once. Given a whole scene, it classifies every pair.
 

@@ -42,6 +42,17 @@ Examples:
 RECTLENS_LOG_LEVEL=INFO ./scripts/dev.sh
 ```
 
+## CI gate
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and on every push to `main`. Each job installs Nix, enters the same pinned dev shell (`nix develop`) and calls the scripts above:
+
+| Job (required check) | Runs |
+|---|---|
+| `lint` | `scripts/setup.sh` then `scripts/lint.sh` |
+| `test` | `scripts/setup.sh` then `scripts/test.sh` (also uploads `coverage.xml`) |
+
+A repository ruleset on `main` blocks direct pushes, force-pushes and deletion, and it only allows merges through a pull request whose `lint` and `test` checks are green.
+
 ## Configuration
 
 Settings come from `RECTLENS_*` environment variables, or from a `.env` file in `backend/`.
