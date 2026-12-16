@@ -288,8 +288,13 @@ const advanced: Demo = {
     await waitForLLM(page, "Chat", /2 messages/)
     const drawn = await page.locator(".react-flow__node").count()
     if (drawn < 2) throw new Error(`chat drew ${drawn} rectangles`)
-    // The model picks the coordinates: bring them all into view.
-    await click(page, page.getByRole("button", { name: "Fit view" }))
+    // The model picks the coordinates: bring them all into view, once the
+    // canvas has measured the new rectangles.
+    await page.waitForTimeout(800)
+    await click(
+      page,
+      page.getByRole("button", { name: "Fit view", exact: true })
+    )
     await caption(page, `…and its ${drawn} rectangles land on the canvas`, 3200)
 
     await caption(page, "The engine classifies every pair, as always", 400)

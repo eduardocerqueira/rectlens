@@ -20,6 +20,12 @@ API calls from the UI, CLI, MCP and A2A, live updates, the tables and CSV export
 
 ![Monitoring demo](monitoring.gif)
 
+## Advanced mode: chat and vision
+
+With a real model (Claude Opus 5.5). The chat builds a scene from a sentence and checks it with the engine, and the rectangles land on the canvas. The vision check shows the model only a picture of the canvas, and the engine grades each pair it names. Then the chat explains a relation. The long waits for the model are cut out.
+
+![Advanced mode demo](advanced.gif)
+
 ## Recording them again
 
 ```sh
