@@ -25,11 +25,7 @@ import {
 /** Inactive advanced tabs stay mounted so the chat and the last check survive tab switches. */
 const KEEP = "flex min-h-0 flex-col data-[state=inactive]:hidden"
 
-/**
- * Larger mode tabs; the active one is filled with the primary colour.
- * Radix marks the active trigger with data-state="active" (no data-active
- * attribute), so the variants target that.
- */
+/** Larger mode tabs; the active one is filled with the primary colour. */
 const MODE_TAB = [
   "h-full gap-1.5 text-sm hover:bg-muted [&_svg:not([class*='size-'])]:size-4",
   "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm data-[state=active]:hover:bg-primary data-[state=active]:hover:text-primary-foreground",
