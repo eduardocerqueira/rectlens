@@ -157,6 +157,9 @@ export function SceneCanvas({
 }: Props) {
   const { fitView } = useReactFlow()
   const [tool, setTool] = useState<Tool>("select")
+  // Fit a scene that is there on load; on an empty canvas React Flow would otherwise
+  // zoom to the first rectangle the user draws.
+  const [fitOnLoad] = useState(() => nodes.length > 0)
   const colorMode = useResolvedTheme()
 
   useEffect(() => {
@@ -198,7 +201,7 @@ export function SceneCanvas({
       panOnDrag={tool === "select"}
       nodesDraggable={tool === "select"}
       forceColorMode={colorMode}
-      fitView
+      fitView={fitOnLoad}
       minZoom={0.1}
       proOptions={{ hideAttribution: true }}
     >
