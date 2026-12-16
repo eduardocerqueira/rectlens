@@ -29,7 +29,7 @@ The **Analysis** panel lists every pair with one badge per relation (e.g. *Conta
 With **Settings → Mode → Advanced**, choose a vendor, a model and an API key. The panel then gets three tabs, each with an icon; the selected one is filled with the primary colour:
 
 - **Engine**: the analysis above.
-- **Vision**: sends a picture of the canvas to the LLM. The engine grades the answer pair by pair and shows an agreement score, mismatches first.
+- **Vision**: sends a picture of the canvas to the LLM. The engine grades the answer pair by pair and shows an agreement score, mismatches first. The last result stays across tab and page switches, and during a new check, until **Clear** removes it. If the canvas has changed since the check, a note says so.
 - **Chat**: ask questions or give commands such as *"put a rectangle inside R1"*. The answer's actions update the canvas. With an empty chat, suggested prompts are listed by group (Build, Explain, Change); click one to send it. The lightbulb next to the input offers them at any time and puts the chosen one in the input. **New chat** clears the conversation.
 
 The key stays in the browser and goes out in a header, one request at a time. See [modes](modes.md).

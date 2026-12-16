@@ -1,7 +1,9 @@
 import {
   RiCheckLine,
   RiCloseLine,
+  RiDeleteBinLine,
   RiErrorWarningLine,
+  RiInformationLine,
   RiEyeLine,
   RiLoader4Line,
 } from "@remixicon/react"
@@ -17,6 +19,7 @@ import { cn } from "@/lib/utils"
 import { useVendors } from "./advanced-settings"
 import { captureCanvas, nextPaint } from "./capture"
 import { llmRequest, modelLabel, useLLMSettings } from "./llm-settings"
+import { sameRectangles, setVisionCheck, useVisionCheck } from "./vision-result"
 
 type Comparison = Schemas["PairComparison"]
 
@@ -84,23 +87,31 @@ export function VisionPanel({
 }) {
   const settings = useLLMSettings()
   const vendor = useVendors().data?.find((v) => v.vendor === settings.vendor)
+  const saved = useVisionCheck()
   const check = useMutation({
     mutationFn: async () => {
       onBeforeCapture()
       await nextPaint()
+      const rectangles = nodesToRectangles(nodes)
       const image = await captureCanvas(nodes)
       const { llm, header } = llmRequest(settings)
-      return unwrap(
+      const result = unwrap(
         await api.POST("/api/v1/advanced/vision", {
           params: { header },
-          body: { llm, rectangles: nodesToRectangles(nodes), image },
+          body: { llm, rectangles, image },
         })
       )
+      return { result, rectangles }
     },
+    // The last result stays until a new check succeeds or the user clears it.
+    onSuccess: setVisionCheck,
   })
   const tooFew = nodes.length < 2
   const tooMany = nodes.length > MAX_VISION_RECTANGLES
-  const result = check.data
+  const result = saved?.result
+  const changed =
+    saved !== null &&
+    !sameRectangles(saved.rectangles, nodesToRectangles(nodes))
   const pairs = result
     ? [...result.agreement.pairs].sort(
         (a, b) => Number(a.match) - Number(b.match)
@@ -140,15 +151,30 @@ export function VisionPanel({
         )}
       </div>
       {result && (
-        <>
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            check.isPending && "opacity-50"
+          )}
+        >
           <div className="border-b p-3">
-            <div className="flex items-baseline justify-between">
+            <div className="flex items-baseline justify-between gap-2">
               <span className="font-heading text-2xl font-semibold">
                 {Math.round(result.agreement.score * 100)}%
               </span>
               <span className="text-xs text-muted-foreground">
                 {result.agreement.matched}/{result.agreement.total} pairs agree
               </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-7 self-center"
+                disabled={check.isPending}
+                onClick={() => setVisionCheck(null)}
+                aria-label="Clear vision result"
+              >
+                <RiDeleteBinLine /> Clear
+              </Button>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
               <div
@@ -170,6 +196,12 @@ export function VisionPanel({
               {result.usage.model} · {result.usage.input_tokens} in /{" "}
               {result.usage.output_tokens} out tokens
             </p>
+            {changed && (
+              <p className="mt-2 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                <RiInformationLine className="size-3.5 shrink-0" />
+                The canvas changed since this check. Run it again to update.
+              </p>
+            )}
           </div>
           <ScrollArea className="min-h-0 flex-1">
             <ul className="divide-y">
@@ -178,7 +210,7 @@ export function VisionPanel({
               ))}
             </ul>
           </ScrollArea>
-        </>
+        </div>
       )}
     </div>
   )
