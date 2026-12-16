@@ -8,7 +8,7 @@ rectlens classifies how rectangles relate to each other. The labels are **inters
 
 You can use it from a **web canvas**, the **CLI**, the **REST API**, or by agents over **MCP** and **A2A**. All of them go through the same API. An optional **advanced mode** adds an LLM: Claude, OpenAI, Gemini or any OpenAI-compatible model, with your own key. It classifies a picture of the canvas, the engine grades it, and a chat edits the canvas.
 
-![rectlens canvas](docs/images/canvas.png)
+![rectlens: dragging a rectangle around another reclassifies the pair live, then the monitoring dashboard](docs/demos/rectlens.gif)
 
 ## Quick start
 
@@ -46,6 +46,8 @@ cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 | [Container](docs/container.md) | Docker image, build and run scripts |
 | [Development](docs/development.md) | Nix dev shell, scripts, configuration |
 | [Contributing](docs/contributing.md) | Fork, PR and CI-gate policy |
+| [Demos](docs/demos/README.md) | Recorded walkthroughs of the canvas and monitoring |
+| [Expansions](docs/expansions.md) | Everything built beyond the exercise, and why |
 
 ## Repository
 
