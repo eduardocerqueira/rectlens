@@ -28,7 +28,7 @@ Each table keeps its newest 100,000 rows. A failed write is dropped, so monitori
 
 ## UI
 
-**Monitoring** in the header opens the page. It has a time window (5 minutes to all data), a **Live** switch that refreshes every 5 seconds, and these tabs:
+**Monitoring** in the header opens the page. It has a time window (5 minutes to all data; the last 5 minutes by default), a **Live** switch that refreshes every 5 seconds, and these tabs:
 
 - **Overview**: tiles for API calls and errors, p95/p50 latency, analyses, agent calls, LLM tokens and mean vision agreement. Charts show API calls over time per client, relations found, and agent calls per protocol, plus a count of log records per level.
 - **API calls**, **Analyses**, **Agents**, **Logs**: paged tables with a filter (client, protocol or level) and **Export CSV**, which exports the filtered rows.

@@ -36,7 +36,7 @@ const TABLES: [Table, string][] = [
 
 /** API calls, analyses, MCP/A2A/LLM calls and logs recorded by the server. */
 export function MonitoringPage() {
-  const [window, setWindow] = useState<Window>("1h")
+  const [window, setWindow] = useState<Window>("5m")
   const [live, setLive] = useState(true)
   const summary = useSummary(window, live)
 
