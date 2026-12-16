@@ -49,6 +49,15 @@ import { GenerateDialog } from "./generate-dialog"
 import { RectangleNode } from "./rectangle-node"
 import { StrokeWidthPicker } from "./stroke-width-picker"
 
+/**
+ * Fit view margins. React Flow 13 reads a bare number as pixels, so these are
+ * percentages; the bottom one leaves room for the minimap and zoom controls.
+ */
+const FIT = {
+  padding: { x: "10%", top: "10%", bottom: "22%" },
+  duration: 300,
+} as const
+
 export type Tool = "select" | "rect"
 
 const nodeTypes = { rect: RectangleNode }
@@ -186,7 +195,7 @@ export function SceneCanvas({
         next.push(makeNode(nextLabel(next), r))
       return next
     })
-    setTimeout(() => fitView({ padding: 0.1, duration: 300 }), 50)
+    setTimeout(() => fitView(FIT), 50)
   }
 
   const selectedCount = nodes.filter((n) => n.selected).length
@@ -263,10 +272,7 @@ export function SceneCanvas({
         >
           <RiEraserLine />
         </ToolButton>
-        <ToolButton
-          label="Fit view"
-          onClick={() => fitView({ padding: 0.1, duration: 300 })}
-        >
+        <ToolButton label="Fit view" onClick={() => fitView(FIT)}>
           <RiFocus3Line />
         </ToolButton>
       </Panel>
