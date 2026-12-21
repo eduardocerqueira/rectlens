@@ -40,6 +40,7 @@ export function CanvasPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<PairAnalysis | null>(null)
   const [filter, setFilter] = useState<Relation | null>(null)
+  const [fitSignal, setFitSignal] = useState(0)
   const { mode } = useLLMSettings()
 
   const rects = useMemo(() => nodesToRectangles(nodes), [nodes])
@@ -69,6 +70,7 @@ export function CanvasPage() {
   const applyRectangles = (rectangles: RectangleIn[]) => {
     setSelected(null)
     setNodes((current) => mergeRectangles(current, rectangles))
+    setFitSignal((n) => n + 1)
   }
 
   const analysisContent = (
@@ -95,6 +97,7 @@ export function CanvasPage() {
               analyzing={scene.isFetching}
               stale={scene.isStale}
               onAnalyze={scene.analyzeNow}
+              fitSignal={fitSignal}
             />
           </ReactFlowProvider>
         </div>

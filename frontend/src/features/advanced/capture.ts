@@ -6,7 +6,10 @@ import type { RectNode } from "@/lib/scene"
 const WIDTH = 1024
 const HEIGHT = 768
 
-/** Elements left out of the picture: the engine's markers would give the answer away. */
+/**
+ * Elements left out of the picture: the engine's markers would give the answer away,
+ * and the rulers are not part of the scene. They are SVG as well as HTML elements.
+ */
 const OVERLAY = "rl-overlay"
 
 /**
@@ -34,8 +37,7 @@ export async function captureCanvas(nodes: RectNode[]): Promise<string> {
       height: `${HEIGHT}px`,
       transform: `translate(${x}px, ${y}px) scale(${zoom})`,
     },
-    filter: (el) =>
-      !(el instanceof HTMLElement && el.classList.contains(OVERLAY)),
+    filter: (el) => !(el instanceof Element && el.classList.contains(OVERLAY)),
   })
 }
 

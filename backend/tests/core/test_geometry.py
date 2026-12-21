@@ -6,8 +6,9 @@ from rectlens.core import Orientation, Point, Rectangle, Segment, Side
 
 
 def test_rectangle_edges_and_area() -> None:
+    # (x, y) is the bottom-left corner and y grows upwards.
     r = Rectangle(2, 3, 4, 5)
-    assert (r.left, r.right, r.top, r.bottom, r.area) == (2, 6, 3, 8, 20)
+    assert (r.left, r.right, r.bottom, r.top, r.area) == (2, 6, 3, 8, 20)
 
 
 @pytest.mark.parametrize(
@@ -37,7 +38,8 @@ def test_id_does_not_affect_equality() -> None:
 def test_sides() -> None:
     sides = Rectangle(0, 0, 4, 2).sides()
     assert sides[Side.LEFT] == Segment(Point(0, 0), Point(0, 2))
-    assert sides[Side.BOTTOM] == Segment(Point(0, 2), Point(4, 2))
+    assert sides[Side.BOTTOM] == Segment(Point(0, 0), Point(4, 0))
+    assert sides[Side.TOP] == Segment(Point(0, 2), Point(4, 2))
     assert sides[Side.TOP].orientation is Orientation.HORIZONTAL
     assert sides[Side.RIGHT].orientation is Orientation.VERTICAL
 

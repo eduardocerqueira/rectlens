@@ -2,23 +2,25 @@
 
 The geometry engine lives in [`backend/src/rectlens/core`](../backend/src/rectlens/core). It is pure Python with no dependencies. The UI, CLI, MCP and A2A all reach it through the API.
 
+To try them from Python, see [development](development.md#use-the-engine-from-python).
+
 ## The rectangle entity
 
-`Rectangle(x, y, width, height, id=None)` is axis-aligned and anchored at its top-left corner. It follows screen and canvas coordinates, so `y` grows downwards:
+`Rectangle(x, y, width, height, id=None)` is axis-aligned and anchored at its bottom-left corner. It follows mathematical coordinates, so `y` grows upwards:
 
 ```
-(x, y) ─────────── top ─────────── (x+w, y)
+(x, y+h) ───────── top ─────────── (x+w, y+h)
   │                                   │
  left                               right
   │                                   │
-(x, y+h) ───────── bottom ───────── (x+w, y+h)
+(x, y) ─────────── bottom ───────── (x+w, y)
 ```
 
 - `width` and `height` must be positive and every value finite; anything else raises `ValueError`.
 - `Rectangle.from_corners(x1, y1, x2, y2)` accepts any two opposite corners.
 - `id` labels rectangles in a scene and does not take part in equality.
 - Every comparison uses an absolute tolerance `EPS = 1e-9`, so `0.1 + 0.2` meets `0.3`.
-- The algorithms only compare min/max values, so a y-up system gives the same results. Only the side names (`top`/`bottom`) swap.
+- The algorithms only compare min/max values, so a y-down (screen) system gives the same results. Only the side names (`top`/`bottom`) swap.
 
 ## Relations are multi-label
 
@@ -44,14 +46,14 @@ A pair can carry several labels. An inner rectangle touching its container's sid
 └──────────────┘
 ```
 
-1. **Decide.** The interiors overlap when `max(left) < min(right)` and `max(top) < min(bottom)`. The pair intersects when the interiors overlap and neither rectangle contains the other.
+1. **Decide.** The interiors overlap when `max(left) < min(right)` and `max(bottom) < min(top)`. The pair intersects when the interiors overlap and neither rectangle contains the other.
 2. **Points.** Each of A's 4 sides is checked against each perpendicular side of B. A vertical side `x = c, y ∈ [y1, y2]` meets a horizontal side `y = d, x ∈ [x1, x2]` at `(c, d)` when `x1 ≤ c ≤ x2` and `y1 ≤ d ≤ y2`. The points are de-duplicated and sorted.
 
 Collinear overlaps contain infinitely many points, so they are reported as adjacency segments instead. A partial overlap always yields at least 2 points; a cross shape yields 4.
 
 ## 2. Containment
 
-B is contained in A when `A.left ≤ B.left`, `B.right ≤ A.right`, `A.top ≤ B.top` and `B.bottom ≤ A.bottom`. This is closed containment: B may touch A's sides. The result reports which rectangle of the pair is the container (`"a"` or `"b"`). Identical rectangles are labelled `identical`, not `containment`.
+B is contained in A when `A.left ≤ B.left`, `B.right ≤ A.right`, `A.bottom ≤ B.bottom` and `B.top ≤ A.top`. This is closed containment: B may touch A's sides. The result reports which rectangle of the pair is the container (`"a"` or `"b"`). Identical rectangles are labelled `identical`, not `containment`.
 
 ## 3. Adjacency
 

@@ -23,7 +23,7 @@ Base path: `/api/v1`
 
 `{"id": "R1", "x": 0, "y": 0, "width": 20, "height": 20}`
 
-`(x, y)` is the top-left corner and `y` grows downwards. `width` and `height` must be > 0. `id` is optional; in a scene, rectangles without one are labelled `R1`, `R2`… by position.
+`(x, y)` is the bottom-left corner and `y` grows upwards, as in mathematics. `width` and `height` must be > 0. `id` is optional; in a scene, rectangles without one are labelled `R1`, `R2`… by position.
 
 ## Pair analysis
 

@@ -128,3 +128,18 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Canvas resize controls keep one screen size at any zoom. A transform, not a smaller
+ * box: browsers snap box sizes to whole canvas pixels before the zoom applies.
+ */
+.react-flow__resize-control.handle.rl-resize-handle {
+  scale: var(--rl-scale);
+}
+/* One transform: centre on the edge, then thin to the screen size (applied right to left). */
+.react-flow__resize-control.line.rl-resize-line:is(.left, .right) {
+  transform: translate(-50%, 0) scale(var(--rl-scale), 1);
+}
+.react-flow__resize-control.line.rl-resize-line:is(.top, .bottom) {
+  transform: translate(0, -50%) scale(1, var(--rl-scale));
+}

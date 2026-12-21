@@ -34,6 +34,16 @@ curl -s localhost:8000/api/v1/analyze -H 'content-type: application/json' -d '{
 cd backend && uv run rectlens generate -n 6 -s mixed | uv run rectlens scene -
 ```
 
+Or call the engine from Python (`cd backend && uv run python`; more in [development](docs/development.md#use-the-engine-from-python)):
+
+```python
+from rectlens.core import Rectangle, analyze
+
+a = Rectangle(0, 0, 10, 10)
+b = Rectangle(5, 0, 10, 10)
+analyze(a, b)  # relations: intersection + adjacency (partial), points: (5,0) (5,10) (10,0) (10,10)
+```
+
 ## Documentation
 
 | Topic | |

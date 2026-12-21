@@ -1,11 +1,11 @@
 import { NodeResizer, type NodeProps } from "@xyflow/react"
-import { memo, useMemo } from "react"
+import { memo, useMemo, type CSSProperties } from "react"
 
 import { partnersOf, RELATIONS } from "@/lib/relations"
-import { MIN_SIZE, type RectNode } from "@/lib/scene"
+import type { RectNode } from "@/lib/scene"
 import { cn } from "@/lib/utils"
 import { useSceneView } from "@/features/analysis/scene-context"
-import { useScreenPx, useStrokeWidth } from "./canvas-prefs"
+import { useScreenPx, useSnapStep, useStrokeWidth } from "./canvas-prefs"
 
 /** Below this on-screen size the W×H text would not fit inside the rectangle. */
 const SIZE_LABEL_MIN = { width: 72, height: 36 }
@@ -30,6 +30,7 @@ function RectangleNodeView({
   // Label, size and line keep their on-screen size at any zoom.
   const px = useScreenPx()
   const stroke = useStrokeWidth()
+  const step = useSnapStep()
   const w = width ?? 0
   const h = height ?? 0
   const showSize =
@@ -39,19 +40,32 @@ function RectangleNodeView({
     <>
       <NodeResizer
         isVisible={selected}
-        minWidth={MIN_SIZE}
-        minHeight={MIN_SIZE}
+        minWidth={step}
+        minHeight={step}
         color="var(--primary)"
+        // Counter-scaled to a constant screen size (see .rl-resize-* in index.css).
+        autoScale={false}
+        handleClassName="rl-resize-handle"
+        handleStyle={{ "--rl-scale": px(9 / 5) } as CSSProperties}
+        lineClassName="rl-resize-line"
+        lineStyle={{ "--rl-scale": px(1) } as CSSProperties}
       />
       <div
         className={cn(
-          "size-full border-foreground/70 bg-background/40 transition-opacity",
-          selected && "border-primary bg-primary/10",
+          "size-full bg-background/40 transition-opacity",
+          selected && "bg-primary/10",
           dimmed && "opacity-30"
         )}
         style={{
-          borderWidth: px(stroke),
-          ...(color && { borderColor: color, backgroundColor: `${color}1f` }),
+          // An inset shadow, not a border: browsers round border widths to whole
+          // pixels before the zoom applies, so a thin border grows when zoomed in.
+          boxShadow: `inset 0 0 0 ${px(stroke)}px ${
+            color ??
+            (selected
+              ? "var(--primary)"
+              : "color-mix(in oklab, var(--foreground) 70%, transparent)")
+          }`,
+          ...(color && { backgroundColor: `${color}1f` }),
         }}
         aria-label={`Rectangle ${data.label}`}
       >

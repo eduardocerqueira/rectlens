@@ -15,7 +15,7 @@ class _FromCore(BaseModel):
 
 
 class RectangleIn(BaseModel):
-    """Axis-aligned rectangle; ``(x, y)`` is the top-left corner, y grows downwards."""
+    """Axis-aligned rectangle; ``(x, y)`` is the bottom-left corner, y grows upwards."""
 
     model_config = ConfigDict(
         json_schema_extra={"examples": [{"id": "A", "x": 0, "y": 0, "width": 10, "height": 10}]}
