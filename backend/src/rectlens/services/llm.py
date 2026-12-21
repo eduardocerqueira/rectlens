@@ -379,7 +379,7 @@ async def vision_check(
 
 CHAT_INSTRUCTIONS = f"""\
 You are the rectlens assistant. You explain and edit a canvas of axis-aligned rectangles.
-Coordinates: (x, y) is the top-left corner, y grows downwards, the visible canvas is about
+Coordinates: (x, y) is the bottom-left corner, y grows upwards, the visible canvas is about
 1200 x 800 and positions snap to a 10-unit grid. Rectangles are labelled R1, R2, ...
 
 {DEFINITIONS}

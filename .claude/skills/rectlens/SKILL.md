@@ -10,7 +10,7 @@ rectlens is a deterministic geometry engine. Use it for rectangle relations inst
 ## Input
 
 A rectangle is `{"id": "A", "x": 0, "y": 0, "width": 14, "height": 10}`.
-- `(x, y)` is the top-left corner and y grows downwards (screen coordinates).
+- `(x, y)` is the bottom-left corner and y grows upwards (mathematical coordinates).
 - `width` and `height` must be > 0.
 - `id` is optional. Without one, rectangles become `R1`, `R2`… by position.
 

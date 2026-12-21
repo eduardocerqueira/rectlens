@@ -24,7 +24,7 @@ from rectlens.services import analysis, monitoring
 
 INSTRUCTIONS = """\
 rectlens classifies axis-aligned rectangles. A rectangle is {id?, x, y, width, height};
-(x, y) is the top-left corner and y grows downwards. Relations are multi-label:
+(x, y) is the bottom-left corner and y grows upwards. Relations are multi-label:
 intersection (interiors overlap, neither contains the other; with crossing points),
 containment (one wholly inside the other, touching allowed), adjacency (a shared side
 segment: proper, sub-line or partial), identical, or separate.

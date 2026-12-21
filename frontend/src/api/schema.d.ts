@@ -792,7 +792,7 @@ export interface components {
         };
         /**
          * RectangleIn
-         * @description Axis-aligned rectangle; ``(x, y)`` is the top-left corner, y grows downwards.
+         * @description Axis-aligned rectangle; ``(x, y)`` is the bottom-left corner, y grows upwards.
          * @example {
          *       "height": 10,
          *       "id": "A",

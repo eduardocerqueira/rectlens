@@ -1,8 +1,9 @@
 """Geometric primitives: points, axis-aligned segments and rectangles.
 
-Coordinates follow the screen/canvas convention (``y`` grows downwards), so a
-rectangle's *top* side is at its minimum ``y``. The algorithms only compare
-min/max values, so results are identical in a y-up system; only side names flip.
+Coordinates follow the mathematical convention: ``y`` grows upwards, so a
+rectangle's *bottom* side is at its minimum ``y`` and its *top* side at its maximum.
+The algorithms only compare min/max values, so results would be identical in a
+y-down (screen) system; only the side names would flip.
 """
 
 from __future__ import annotations
@@ -77,7 +78,7 @@ class Segment:
 
 @dataclass(frozen=True, slots=True)
 class Rectangle:
-    """Axis-aligned rectangle anchored at its top-left corner ``(x, y)``.
+    """Axis-aligned rectangle anchored at its bottom-left corner ``(x, y)``; y grows upwards.
 
     ``id`` is an optional label used in scene analysis; it does not take part in
     equality, so two rectangles with the same geometry compare equal.
@@ -112,11 +113,11 @@ class Rectangle:
         return self.x + self.width
 
     @property
-    def top(self) -> float:
+    def bottom(self) -> float:
         return self.y
 
     @property
-    def bottom(self) -> float:
+    def top(self) -> float:
         return self.y + self.height
 
     @property
@@ -147,12 +148,12 @@ class Rectangle:
         return (
             le(self.left, other.left)
             and le(other.right, self.right)
-            and le(self.top, other.top)
-            and le(other.bottom, self.bottom)
+            and le(self.bottom, other.bottom)
+            and le(other.top, self.top)
         )
 
     def interiors_overlap(self, other: Rectangle) -> bool:
         """The open interiors share a region of positive area."""
         return lt(max(self.left, other.left), min(self.right, other.right)) and lt(
-            max(self.top, other.top), min(self.bottom, other.bottom)
+            max(self.bottom, other.bottom), min(self.top, other.top)
         )
