@@ -21,6 +21,32 @@ nix-app
 
 Either one gives you Python 3.13, uv, Node 24, pnpm, Docker CLI, git and gh.
 
+## Use the engine from Python
+
+The algorithms are a plain Python package, `rectlens.core`, with no dependencies, so they also run without the API. After `./scripts/setup.sh`, start Python in the backend's environment:
+
+```sh
+cd backend
+uv run python
+```
+
+Then:
+
+```python
+>>> from rectlens.core import Rectangle, analyze
+>>> a = Rectangle(0, 0, 10, 10)   # x, y, width, height; (x, y) is the bottom-left corner
+>>> b = Rectangle(5, 0, 10, 10)
+>>> result = analyze(a, b)
+>>> [r.value for r in result.relations]
+['intersection', 'adjacency']
+>>> [(p.x, p.y) for p in result.intersection.points]
+[(5, 0), (5, 10), (10, 0), (10, 10)]
+>>> result.adjacency.kind.value
+'partial'
+```
+
+`analyze_scene([...])` classifies every pair of a list of rectangles, and `intersection`, `containment` and `adjacency` run one algorithm each. The definitions are in [algorithms](algorithms.md).
+
 ## Scripts
 
 Everything runs through [`scripts/`](../scripts). CI calls the same scripts, so a green `./scripts/ci.sh` locally means a green gate.
