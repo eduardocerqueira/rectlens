@@ -1,23 +1,51 @@
 import type { Node } from "@xyflow/react"
 
 import type { RectangleIn } from "@/lib/api"
+import { niceStep } from "@/lib/axis"
 
 export const GRID = 10
-export const MIN_SIZE = GRID
+/** Smallest rectangle side; the drawing and resize minimum follows snapStep instead. */
+export const MIN_SIZE = 1
 
 export type RectNodeData = { label: string }
 export type RectNode = Node<RectNodeData, "rect">
 
-/** Canvas nodes → API rectangles (flow coordinates: top-left origin, y down). */
-export function nodesToRectangles(nodes: RectNode[]): RectangleIn[] {
-  return nodes.map((n) => ({
-    id: n.data.label,
-    x: Math.round(n.position.x),
-    y: Math.round(n.position.y),
-    width: Math.round(n.width ?? n.measured?.width ?? MIN_SIZE),
-    height: Math.round(n.height ?? n.measured?.height ?? MIN_SIZE),
-  }))
+/**
+ * The API uses mathematical coordinates: (x, y) is a rectangle's bottom-left corner
+ * and y grows upwards. React Flow lays nodes out in screen space (top-left corner,
+ * y down), so y flips at this boundary: a canvas y is the negated API y.
+ */
+export const flipY = (y: number) => -y + 0 // + 0 turns -0 into 0
+
+/** A box in canvas (screen) space → an API rectangle. */
+export function fromCanvasBox(box: {
+  x: number
+  y: number
+  width: number
+  height: number
+}): Pick<RectangleIn, "x" | "y" | "width" | "height"> {
+  return { ...box, y: flipY(box.y + box.height) }
 }
+
+/** Canvas nodes → API rectangles. */
+export function nodesToRectangles(nodes: RectNode[]): RectangleIn[] {
+  return nodes.map((n) => {
+    const height = Math.round(n.height ?? n.measured?.height ?? MIN_SIZE)
+    return {
+      id: n.data.label,
+      x: Math.round(n.position.x),
+      y: flipY(Math.round(n.position.y) + height),
+      width: Math.round(n.width ?? n.measured?.width ?? MIN_SIZE),
+      height,
+    }
+  })
+}
+
+/** Where an API rectangle's top-left corner sits on the canvas. */
+const canvasPosition = (r: Pick<RectangleIn, "x" | "y" | "height">) => ({
+  x: r.x,
+  y: flipY(r.y + r.height),
+})
 
 /** API rectangles → canvas nodes. */
 export function rectanglesToNodes(rects: RectangleIn[]): RectNode[] {
@@ -31,7 +59,7 @@ export function makeNode(
   return {
     id: crypto.randomUUID(),
     type: "rect",
-    position: { x: r.x, y: r.y },
+    position: canvasPosition(r),
     width: r.width,
     height: r.height,
     data: { label },
@@ -46,17 +74,28 @@ export function nextLabel(nodes: RectNode[]): string {
   return `R${i}`
 }
 
-export const snap = (v: number) => Math.round(v / GRID) * GRID
+export const snap = (v: number, step: number = GRID) =>
+  Math.round(v / step) * step + 0
 
-/** Normalised, grid-snapped box from two drag corners. */
+/**
+ * Snap step (and smallest rectangle) at a zoom level: the 10-unit grid at normal zoom,
+ * finer when zoomed in so a step stays about 10 px on screen, down to 1 unit. A fixed
+ * grid would be 400 px wide at 40×, too coarse to draw or resize anything.
+ */
+export function snapStep(zoom: number): number {
+  return Math.min(GRID, Math.max(1, niceStep(GRID / zoom)))
+}
+
+/** Normalised, grid-snapped box from two drag corners, in canvas (screen) space. */
 export function boxFromCorners(
   a: { x: number; y: number },
-  b: { x: number; y: number }
+  b: { x: number; y: number },
+  step: number = GRID
 ) {
-  const x1 = snap(Math.min(a.x, b.x))
-  const y1 = snap(Math.min(a.y, b.y))
-  const x2 = snap(Math.max(a.x, b.x))
-  const y2 = snap(Math.max(a.y, b.y))
+  const x1 = snap(Math.min(a.x, b.x), step)
+  const y1 = snap(Math.min(a.y, b.y), step)
+  const x2 = snap(Math.max(a.x, b.x), step)
+  const y2 = snap(Math.max(a.y, b.y), step)
   return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 }
 }
 
@@ -79,7 +118,7 @@ export function mergeRectangles(
     return node
       ? {
           ...node,
-          position: { x: r.x, y: r.y },
+          position: canvasPosition(r),
           width: r.width,
           height: r.height,
         }
@@ -111,8 +150,8 @@ export function placeBeside(
 ): RectangleIn[] {
   if (existing.length === 0 || rects.length === 0) return rects
   const right = Math.max(...existing.map((r) => r.x + r.width))
-  const top = Math.min(...existing.map((r) => r.y))
+  const base = Math.min(...existing.map((r) => r.y))
   const dx = snap(right + 4 * GRID) - Math.min(...rects.map((r) => r.x))
-  const dy = snap(top) - Math.min(...rects.map((r) => r.y))
+  const dy = snap(base) - Math.min(...rects.map((r) => r.y))
   return rects.map((r) => ({ ...r, x: r.x + dx, y: r.y + dy }))
 }

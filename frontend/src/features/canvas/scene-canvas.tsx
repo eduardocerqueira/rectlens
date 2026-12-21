@@ -6,27 +6,34 @@ import {
   RiLoader4Line,
   RiPlayLine,
   RiRectangleLine,
+  RiRulerLine,
 } from "@remixicon/react"
 import {
-  Background,
-  BackgroundVariant,
   Controls,
   MiniMap,
   Panel,
   ReactFlow,
   useReactFlow,
+  useViewportStore,
   ViewportPortal,
   type OnNodesChange,
   type XYPosition,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react"
 
 import { useTheme } from "@/components/theme-provider"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Toggle } from "@/components/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   Tooltip,
@@ -36,15 +43,22 @@ import {
 import type { RectangleIn } from "@/lib/api"
 import {
   boxFromCorners,
+  fromCanvasBox,
   GRID,
   makeNode,
-  MIN_SIZE,
   nextLabel,
   nodesToRectangles,
   placeBeside,
   type RectNode,
 } from "@/lib/scene"
 import { AnalysisOverlay } from "./analysis-overlay"
+import { AxisOverlay, CanvasBackground, OriginMarker } from "./axis-overlay"
+import {
+  setShowAxes,
+  useScreenPx,
+  useShowAxes,
+  useSnapStep,
+} from "./canvas-prefs"
 import { GenerateDialog } from "./generate-dialog"
 import { RectangleNode } from "./rectangle-node"
 import { StrokeWidthPicker } from "./stroke-width-picker"
@@ -57,6 +71,15 @@ const FIT = {
   padding: { x: "10%", top: "10%", bottom: "22%" },
   duration: 300,
 } as const
+
+/** Deep enough zoom that a 10 × 10 rectangle fills a good part of the canvas. */
+const MAX_ZOOM = 40
+
+/**
+ * An empty canvas opens with the origin (0, 0) this far (screen px) from its
+ * bottom-left corner: y grows upwards, so the first quadrant fills the view.
+ */
+const ORIGIN_MARGIN = 64
 
 export type Tool = "select" | "rect"
 
@@ -72,6 +95,8 @@ type Props = {
   analyzing: boolean
   stale: boolean
   onAnalyze: () => void
+  /** Changes when the scene was replaced from outside (the chat): the view refits. */
+  fitSignal?: number
 }
 
 function useResolvedTheme(): "light" | "dark" {
@@ -88,12 +113,14 @@ function DrawLayer({
 }: {
   onDraw: (box: ReturnType<typeof boxFromCorners>) => void
 }) {
+  const step = useSnapStep()
   const { screenToFlowPosition } = useReactFlow()
+  const px = useScreenPx()
   const [start, setStart] = useState<XYPosition | null>(null)
   const [current, setCurrent] = useState<XYPosition | null>(null)
   const toFlow = (e: React.PointerEvent) =>
     screenToFlowPosition({ x: e.clientX, y: e.clientY })
-  const preview = start && current ? boxFromCorners(start, current) : null
+  const preview = start && current ? boxFromCorners(start, current, step) : null
 
   return (
     <>
@@ -109,11 +136,7 @@ function DrawLayer({
         }}
         onPointerMove={(e) => start && setCurrent(toFlow(e))}
         onPointerUp={() => {
-          if (
-            preview &&
-            preview.width >= MIN_SIZE &&
-            preview.height >= MIN_SIZE
-          )
+          if (preview && preview.width >= step && preview.height >= step)
             onDraw(preview)
           setStart(null)
           setCurrent(null)
@@ -121,15 +144,25 @@ function DrawLayer({
       />
       {preview && (
         <ViewportPortal>
-          <div
-            className="pointer-events-none absolute border-2 border-dashed border-primary bg-primary/10"
-            style={{
-              left: preview.x,
-              top: preview.y,
-              width: preview.width,
-              height: preview.height,
-            }}
-          />
+          {/* SVG so the dashed outline keeps its screen size at any zoom. */}
+          <svg
+            className="pointer-events-none absolute overflow-visible text-primary"
+            style={{ left: 0, top: 0 }}
+            width={1}
+            height={1}
+          >
+            <rect
+              x={preview.x}
+              y={preview.y}
+              width={preview.width}
+              height={preview.height}
+              fill="currentColor"
+              fillOpacity={0.1}
+              stroke="currentColor"
+              strokeWidth={px(2)}
+              strokeDasharray={`${px(6)} ${px(4)}`}
+            />
+          </svg>
         </ViewportPortal>
       )}
     </>
@@ -167,9 +200,19 @@ export function SceneCanvas({
   analyzing,
   stale,
   onAnalyze,
+  fitSignal = 0,
 }: Props) {
-  const { fitView } = useReactFlow()
+  const { fitView, setViewport } = useReactFlow()
+  const paneHeight = useViewportStore((s) => s.height)
+  const placedOrigin = useRef(false)
+  const snapGrid = useSnapStep()
   const [tool, setTool] = useState<Tool>("select")
+  const showAxes = useShowAxes()
+  // The rulers follow the last rectangle selected on its own, else the first one.
+  const [axisFor, setAxisFor] = useState<string | null>(null)
+  const axisNode = showAxes
+    ? (nodes.find((n) => n.data.label === axisFor) ?? nodes[0])
+    : undefined
   // Fit a scene that is there on load; on an empty canvas React Flow would otherwise
   // zoom to the first rectangle the user draws.
   const [fitOnLoad] = useState(() => nodes.length > 0)
@@ -186,6 +229,24 @@ export function SceneCanvas({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+
+  useEffect(() => {
+    // Once the pane has a size, put the origin near the bottom-left (empty canvas only).
+    if (placedOrigin.current || paneHeight === 0) return
+    placedOrigin.current = true
+    if (!fitOnLoad)
+      void setViewport({
+        x: ORIGIN_MARGIN,
+        y: paneHeight - ORIGIN_MARGIN,
+        zoom: 1,
+      })
+  }, [paneHeight, fitOnLoad, setViewport])
+
+  useEffect(() => {
+    if (!fitSignal) return
+    const timer = setTimeout(() => fitView(FIT), 50)
+    return () => clearTimeout(timer)
+  }, [fitSignal, fitView])
 
   const addGenerated = (rects: RectangleIn[]) => {
     setNodes((current) => {
@@ -205,29 +266,36 @@ export function SceneCanvas({
       nodes={nodes}
       onNodesChange={onNodesChange}
       nodeTypes={nodeTypes}
-      onSelectionChange={({ nodes: sel }) =>
-        onSelect(sel.length === 1 ? (sel[0] as RectNode).data.label : null)
-      }
+      onSelectionChange={({ nodes: sel }) => {
+        const label = sel.length === 1 ? (sel[0] as RectNode).data.label : null
+        if (label) setAxisFor(label)
+        onSelect(label)
+      }}
       snapToGrid
-      snapGrid={[GRID, GRID]}
+      snapGrid={[snapGrid, snapGrid]}
       deleteKeyCode={["Backspace", "Delete"]}
       panOnDrag={tool === "select"}
       nodesDraggable={tool === "select"}
       forceColorMode={colorMode}
       fitView={fitOnLoad}
+      fitViewOptions={FIT}
       minZoom={0.1}
+      maxZoom={MAX_ZOOM}
       proOptions={{ hideAttribution: true }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={GRID * 2} size={1} />
+      <CanvasBackground gap={GRID * 2} />
+      {/* The rulers show coordinates themselves; the marker would crowd them at 0. */}
+      {!axisNode && <OriginMarker />}
       <Controls showInteractive={false} />
       <MiniMap pannable zoomable className="hidden md:block" />
       <AnalysisOverlay />
+      {axisNode && <AxisOverlay rect={nodesToRectangles([axisNode])[0]} />}
       {tool === "rect" && (
         <DrawLayer
           onDraw={(box) => {
             setNodes((current) => [
               ...current,
-              makeNode(nextLabel(current), box),
+              makeNode(nextLabel(current), fromCanvasBox(box)),
             ])
             // Back to select, so the new rectangle can be moved right away.
             setTool("select")
@@ -255,6 +323,24 @@ export function SceneCanvas({
         </ToggleGroup>
         <GenerateDialog onGenerated={addGenerated} />
         <StrokeWidthPicker />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Toggle
+              size="sm"
+              pressed={showAxes}
+              onPressedChange={setShowAxes}
+              aria-label="Show axes"
+              className="px-0 data-[state=on]:bg-primary/15 data-[state=on]:text-primary"
+            >
+              <RiRulerLine />
+            </Toggle>
+          </TooltipTrigger>
+          <TooltipContent>
+            {showAxes
+              ? "Hide axes"
+              : "Show axes (click a rectangle to move them)"}
+          </TooltipContent>
+        </Tooltip>
         <ToolButton
           label="Delete selected"
           shortcut="Del"

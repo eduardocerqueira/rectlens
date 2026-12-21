@@ -1,5 +1,7 @@
-import { useViewport } from "@xyflow/react"
+import { useViewport, useViewportStore } from "@xyflow/react"
 import { useSyncExternalStore } from "react"
+
+import { snapStep } from "@/lib/scene"
 
 /** Rectangle line widths offered in the toolbar, in screen pixels. */
 export const STROKE_WIDTHS = [1, 2, 3, 4, 6] as const
@@ -17,6 +19,13 @@ function read(): number {
 
 let stroke = read()
 
+function subscribe(notify: () => void) {
+  listeners.add(notify)
+  return () => {
+    listeners.delete(notify)
+  }
+}
+
 export function setStrokeWidth(width: number): void {
   if (!(STROKE_WIDTHS as readonly number[]).includes(width)) return
   stroke = width
@@ -26,13 +35,21 @@ export function setStrokeWidth(width: number): void {
 
 /** The chosen rectangle line width, kept in the browser between visits. */
 export function useStrokeWidth(): number {
-  return useSyncExternalStore(
-    (notify) => {
-      listeners.add(notify)
-      return () => listeners.delete(notify)
-    },
-    () => stroke
-  )
+  return useSyncExternalStore(subscribe, () => stroke)
+}
+
+const AXES_KEY = "rectlens.canvas.axes"
+let axes = localStorage.getItem(AXES_KEY) === "1"
+
+export function setShowAxes(show: boolean): void {
+  axes = show
+  localStorage.setItem(AXES_KEY, show ? "1" : "0")
+  for (const notify of listeners) notify()
+}
+
+/** Whether the canvas shows the X/Y rulers, kept in the browser between visits. */
+export function useShowAxes(): boolean {
+  return useSyncExternalStore(subscribe, () => axes)
 }
 
 /**
@@ -42,4 +59,9 @@ export function useStrokeWidth(): number {
 export function useScreenPx(): (px: number) => number {
   const { zoom } = useViewport()
   return (px) => px / zoom
+}
+
+/** The snap step at the current zoom; re-renders only when the step changes. */
+export function useSnapStep(): number {
+  return useViewportStore((s) => snapStep(s.transform[2]))
 }

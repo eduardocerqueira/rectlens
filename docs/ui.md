@@ -8,12 +8,16 @@ The UI is a React app (Vite, shadcn/ui in the Lyra style, Nunito Sans, Remix Ico
 
 | Action | How |
 |---|---|
-| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag; you can draw inside another rectangle. Coordinates snap to a 10px grid, and the tool returns to select |
+| Draw a rectangle | <kbd>R</kbd> (or the rectangle tool), then drag; you can draw inside another rectangle. Coordinates snap to a 10-unit grid, finer when zoomed in (down to 1 unit at high zoom, so small shapes stay easy to draw and resize), and the tool returns to select |
 | Select, move or resize | <kbd>V</kbd>, then drag a shape, or drag its handles when selected |
 | Generate N rectangles | **Generate**: count, scenario (mixed, random, containment, intersection, adjacency), optional seed. They are added to the right of the current rectangles |
 | Analyze | **Auto-analyze** (debounced, on by default) re-classifies after every change; **Analyze** runs it on demand |
 | Delete | <kbd>Del</kbd> / <kbd>Backspace</kbd>, or the bin button; **Clear** empties the canvas |
 | Line width | The pen button: 1 to 6 px, remembered in the browser. Lines, labels and markers keep their size on screen at any zoom |
+| Axes | The ruler button shows X and Y rulers along the top and left of one rectangle: the first one, or the last one you clicked. Ticks count from 0, and the rectangle's start and end on each axis are marked with guides to its sides. Remembered in the browser |
+| Zoom and fit | Scroll or the **+**/**−** buttons zoom from 0.1× to 40×, so a 10 × 10 rectangle can fill the view. **Fit view** frames every rectangle; it also runs after **Generate** and after the chat changes the canvas |
+
+Coordinates are canvas units in the mathematical convention, as in the API: `(x, y)` is a rectangle's bottom-left corner and `y` grows upwards. An empty canvas opens with the origin, marked `0,0`, near its bottom-left corner.
 
 The canvas keeps its rectangles while you visit other pages. Only **Clear** or reloading the app empties it.
 

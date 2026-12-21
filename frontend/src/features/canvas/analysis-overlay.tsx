@@ -1,10 +1,15 @@
 import { ViewportPortal } from "@xyflow/react"
 
 import { RELATIONS } from "@/lib/relations"
+import { flipY } from "@/lib/scene"
 import { useSceneView, visiblePairs } from "@/features/analysis/scene-context"
 import { useScreenPx, useStrokeWidth } from "./canvas-prefs"
 
-/** Draws intersection points and shared (adjacent) segments in flow coordinates. */
+/**
+ * Draws intersection points and shared (adjacent) segments in flow coordinates.
+ * SVG, not CSS boxes: browsers snap boxes to whole canvas pixels before the zoom
+ * applies, so a 0.1-unit line would paint as a full unit when zoomed far in.
+ */
 export function AnalysisOverlay() {
   const view = useSceneView()
   const pairs = visiblePairs(view)
@@ -17,46 +22,44 @@ export function AnalysisOverlay() {
 
   return (
     <ViewportPortal>
-      {pairs.flatMap((pair) => {
-        const key = `${pair.a.id}-${pair.b.id}`
-        const segments = pair.adjacency.shared.map((s, i) => {
-          const { start, end } = s.segment
-          const vertical = start.x === end.x
-          return (
-            <div
+      <svg
+        className="rl-overlay pointer-events-none absolute overflow-visible"
+        style={{ left: 0, top: 0, zIndex: 1000 }}
+        width={1}
+        height={1}
+      >
+        {pairs.flatMap((pair) => {
+          const key = `${pair.a.id}-${pair.b.id}`
+          return pair.adjacency.shared.map((s, i) => (
+            <line
               key={`${key}-s${i}`}
               data-testid="shared-segment"
-              className="rl-overlay pointer-events-none absolute"
-              style={{
-                left: vertical ? start.x - LINE / 2 : start.x,
-                top: vertical ? start.y : start.y - LINE / 2,
-                width: vertical ? LINE : end.x - start.x,
-                height: vertical ? end.y - start.y : LINE,
-                background: RELATIONS.adjacency.color,
-                zIndex: 1000,
-              }}
+              x1={s.segment.start.x}
+              y1={flipY(s.segment.start.y)}
+              x2={s.segment.end.x}
+              y2={flipY(s.segment.end.y)}
+              stroke={RELATIONS.adjacency.color}
+              strokeWidth={LINE}
             />
-          )
-        })
-        const points = pair.intersection.points.map((p, i) => (
-          <div
-            key={`${key}-p${i}`}
-            data-testid="intersection-point"
-            title={`(${p.x}, ${p.y})`}
-            className="rl-overlay pointer-events-none absolute rounded-full border-background"
-            style={{
-              borderWidth: px(2),
-              left: p.x - POINT / 2,
-              top: p.y - POINT / 2,
-              width: POINT,
-              height: POINT,
-              background: RELATIONS.intersection.color,
-              zIndex: 1001,
-            }}
-          />
-        ))
-        return [...segments, ...points]
-      })}
+          ))
+        })}
+        {pairs.flatMap((pair) =>
+          pair.intersection.points.map((p, i) => (
+            <circle
+              key={`${pair.a.id}-${pair.b.id}-p${i}`}
+              data-testid="intersection-point"
+              cx={p.x}
+              cy={flipY(p.y)}
+              r={POINT / 2}
+              fill={RELATIONS.intersection.color}
+              stroke="var(--background)"
+              strokeWidth={px(2)}
+            >
+              <title>{`(${p.x}, ${p.y})`}</title>
+            </circle>
+          ))
+        )}
+      </svg>
     </ViewportPortal>
   )
 }
